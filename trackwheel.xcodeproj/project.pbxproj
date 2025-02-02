@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		88932E8F2D3D3F21009C45AE /* DraftView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88932E8E2D3D3F21009C45AE /* DraftView.swift */; };
+		88932E912D3D3FE3009C45AE /* UnsupportedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88932E902D3D3FE3009C45AE /* UnsupportedView.swift */; };
+		88932E932D445E3D009C45AE /* TestViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88932E922D445E3D009C45AE /* TestViewModel.swift */; };
 		889CC4E52D0E97B2002BF495 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 889CC4E42D0E97B2002BF495 /* AppDelegate.swift */; };
 		889CC4E72D0E97B2002BF495 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 889CC4E62D0E97B2002BF495 /* ContentView.swift */; };
 		889CC4E92D0E97B5002BF495 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 889CC4E82D0E97B5002BF495 /* Assets.xcassets */; };
@@ -14,6 +17,7 @@
 		889CC4F62D0E97B5002BF495 /* trackwheelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 889CC4F52D0E97B5002BF495 /* trackwheelTests.swift */; };
 		889CC5002D0E97B5002BF495 /* trackwheelUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 889CC4FF2D0E97B5002BF495 /* trackwheelUITests.swift */; };
 		889CC5022D0E97B5002BF495 /* trackwheelUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 889CC5012D0E97B5002BF495 /* trackwheelUITestsLaunchTests.swift */; };
+		88AE64F72D4AEF6700C7D685 /* MotionTestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88AE64F62D4AEF6700C7D685 /* MotionTestView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -34,6 +38,9 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		88932E8E2D3D3F21009C45AE /* DraftView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DraftView.swift; sourceTree = "<group>"; };
+		88932E902D3D3FE3009C45AE /* UnsupportedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnsupportedView.swift; sourceTree = "<group>"; };
+		88932E922D445E3D009C45AE /* TestViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestViewModel.swift; sourceTree = "<group>"; };
 		889CC4E12D0E97B2002BF495 /* trackwheel.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = trackwheel.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		889CC4E42D0E97B2002BF495 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		889CC4E62D0E97B2002BF495 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -44,6 +51,7 @@
 		889CC4FB2D0E97B5002BF495 /* trackwheelUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = trackwheelUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		889CC4FF2D0E97B5002BF495 /* trackwheelUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = trackwheelUITests.swift; sourceTree = "<group>"; };
 		889CC5012D0E97B5002BF495 /* trackwheelUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = trackwheelUITestsLaunchTests.swift; sourceTree = "<group>"; };
+		88AE64F62D4AEF6700C7D685 /* MotionTestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionTestView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -94,8 +102,11 @@
 		889CC4E32D0E97B2002BF495 /* trackwheel */ = {
 			isa = PBXGroup;
 			children = (
+				88AE64F52D4AEF2500C7D685 /* test */,
+				88932E8E2D3D3F21009C45AE /* DraftView.swift */,
 				889CC4E42D0E97B2002BF495 /* AppDelegate.swift */,
 				889CC4E62D0E97B2002BF495 /* ContentView.swift */,
+				88932E902D3D3FE3009C45AE /* UnsupportedView.swift */,
 				889CC4E82D0E97B5002BF495 /* Assets.xcassets */,
 				889CC4EA2D0E97B5002BF495 /* Preview Content */,
 			);
@@ -125,6 +136,15 @@
 				889CC5012D0E97B5002BF495 /* trackwheelUITestsLaunchTests.swift */,
 			);
 			path = trackwheelUITests;
+			sourceTree = "<group>";
+		};
+		88AE64F52D4AEF2500C7D685 /* test */ = {
+			isa = PBXGroup;
+			children = (
+				88932E922D445E3D009C45AE /* TestViewModel.swift */,
+				88AE64F62D4AEF6700C7D685 /* MotionTestView.swift */,
+			);
+			path = test;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -257,7 +277,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				88AE64F72D4AEF6700C7D685 /* MotionTestView.swift in Sources */,
+				88932E912D3D3FE3009C45AE /* UnsupportedView.swift in Sources */,
 				889CC4E72D0E97B2002BF495 /* ContentView.swift in Sources */,
+				88932E932D445E3D009C45AE /* TestViewModel.swift in Sources */,
+				88932E8F2D3D3F21009C45AE /* DraftView.swift in Sources */,
 				889CC4E52D0E97B2002BF495 /* AppDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
