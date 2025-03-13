@@ -10,24 +10,9 @@ import Foundation
 class MotionRequester {
     static let baseUrl = "http://192.168.0.2:8080/motion"
     
-    // MARK: Model
-    
-    struct LinVelocity: Encodable {
-        let vel: Float
-    }
-
-    struct RotVelocity: Encodable {
-        let rotvel: Float
-    }
-    
-    struct Vel2 : Encodable { let left: Float; let right: Float }
-    struct WheelsVelocity: Encodable {
-        let vel2: Vel2
-    }
-    
     // MARK: HTTP
     
-    private func sendHTTPRequest(route: String, body: Encodable?) {
+    private func sendHTTPRequest(route: String, body: Velocity?) {
         let url = "\(MotionRequester.baseUrl)/\(route)"
         var req = URLRequest(url: URL(string: url)!)
         req.httpMethod = "POST"
