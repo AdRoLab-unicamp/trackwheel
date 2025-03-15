@@ -2,13 +2,13 @@
 //  MotionParser.swift
 //  trackwheel
 //
-//  Created by Lucas Monteiro on 11/03/25.
+//  Created by Lucas Monteiro
 //
 
 import Foundation
 import ARKit
 
-enum ControlMode {
+enum ControlMode: String {
     case mouth
     case eye
     case eyebrown
@@ -27,19 +27,24 @@ private extension Float {
 class MotionParser {
     
     private static var isMotionActive = false
-    
-    private static var controlMode: ControlMode = .mouth
+    private static var canToggle = true
     
     private func parseShapesIntoMotion(from blendShapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> Velocity? {
         let jawOpen = blendShapes[.jawOpen]?.floatValue ?? 0
-        if (jawOpen.isOverThreshold) {
+        
+        if (!jawOpen.isOverThreshold) {
+            MotionParser.canToggle = true
+        }
+    
+        if (jawOpen.isOverThreshold && MotionParser.canToggle) {
             MotionParser.isMotionActive = !MotionParser.isMotionActive
-            print("toggling motion: \(MotionParser.isMotionActive)")
+            MotionParser.canToggle = false
+            print("toggled motion: \(MotionParser.isMotionActive)")
         }
         
         if (!MotionParser.isMotionActive) { return nil }
         
-        switch MotionParser.controlMode {
+        switch Prefs.controlMode ?? .mouth {
         case ControlMode.mouth:
             return parseMouthMotion(
                 mouthPucker: blendShapes[.mouthPucker]?.floatValue ?? 0,
