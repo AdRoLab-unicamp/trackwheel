@@ -8,13 +8,6 @@
 import Foundation
 import ARKit
 
-enum ControlMode: String {
-    case mouth
-    case eye
-    case eyebrown
-    case custom
-}
-
 private let motionThreshold: Float = 0.79
 private let maxWheelVelocity: Float = 30
 
