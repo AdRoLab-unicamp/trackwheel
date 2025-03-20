@@ -15,3 +15,31 @@ enum ControlMode: String, Identifiable, CaseIterable {
     case eyebrown = "Eyebrown"
     case custom = "Custom"
 }
+
+enum Gestures: String, Identifiable, CaseIterable {
+    var id: String { self.rawValue }
+    
+    case jawOpen = "Jaw Open"
+    case smile = "Smile"
+    case smirkLeft = "Left Smirk"
+    case smirkRight = "Right Smirk"
+    case mouthLeft = "Mouth Left"
+    case mouthRight = "Mouth Right"
+    case mouthPucker = "Mouth Pucker"
+    case eyeBlinkLeft = "Left Blink"
+    case eyeBlinkRight = "Right Blink"
+    case eyeLookLeft = "Look Left"
+    case eyeLookRight = "Look Right"
+    case browUpLeft = "Brow Up Left"
+    case browUpRight = "Brow Up Right"
+}
+
+enum WheelchairMotion: String, Identifiable, CaseIterable {
+    var id: String { self.rawValue }
+    
+    case stop = "Stop"
+    case forward = "Forward"
+    case backward = "Backward"
+    case steerLeft = "Steer Left"
+    case steerRight = "Steer Right"
+}

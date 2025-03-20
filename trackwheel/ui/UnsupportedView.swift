@@ -9,7 +9,15 @@ import SwiftUI
 
 struct UnsupportedView: View {
     var body: some View {
-        Text("This phone does not support all of the resources required by the app.")
+        VStack {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 50, height: 50)
+
+            Text("This phone does not support all of the resources required by the app.")
+                .padding()
+        }
     }
 }
 

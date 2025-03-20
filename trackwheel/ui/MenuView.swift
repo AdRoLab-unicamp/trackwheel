@@ -10,7 +10,6 @@ import SwiftUI
 struct MenuView: View {
     
     @State var controlMode: ControlMode = Prefs.controlMode ?? .mouth
-    
     var body: some View {
         VStack {
             Label("Trackwheel", systemImage: "wheelchair")
@@ -27,12 +26,30 @@ struct MenuView: View {
                     }.pickerStyle(.menu)
                 }
                 
+                if controlMode == .custom {
+                    Section("Gesture assignments") {
+                        ForEach(WheelchairMotion.allCases) { motion in
+                            Picker(motion.rawValue) {
+                                ForEach(Gestures.allCases) { gesture in
+                                    Text(gesture).tag(gesture)
+                                }
+                            }
+                        }
+                    }
+                }
+                
                 Button("Start") {
-                    
+                    // go to face view
                 }
                 .frame(maxWidth: .infinity)
-                .buttonStyle(.plain)
+                .padding()
+                .background(Color.blue)
+                .foregroundColor(.white)
+                .listRowBackground(Color.clear)
+                .cornerRadius(10)
             }
+            .cornerRadius(12)
+            .background(Color.clear)
             
             Spacer()
         }
