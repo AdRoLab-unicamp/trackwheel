@@ -11,14 +11,15 @@ enum ControlMode: String, Identifiable, CaseIterable {
     var id: String { self.rawValue }
     
     case mouth = "Mouth"
-    case eye = "Eye"
-    case eyebrown = "Eyebrown"
+    case eye = "Eyes"
+    case eyebrown = "Eyebrowns"
     case custom = "Custom"
 }
 
-enum Gestures: String, Identifiable, CaseIterable {
+enum Gesture: String, Identifiable, CaseIterable {
     var id: String { self.rawValue }
     
+    case none = "None"
     case jawOpen = "Jaw Open"
     case smile = "Smile"
     case smirkLeft = "Left Smirk"

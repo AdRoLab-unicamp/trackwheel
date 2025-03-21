@@ -9,9 +9,12 @@ import SwiftUI
 
 struct MenuView: View {
     
-    @State var controlMode: ControlMode = Prefs.controlMode ?? .mouth
+    @State private var controlMode: ControlMode = Prefs.controlMode ?? .mouth
+    
     var body: some View {
         VStack {
+            Spacer()
+
             Label("Trackwheel", systemImage: "wheelchair")
                 .font(/*@START_MENU_TOKEN@*/.title/*@END_MENU_TOKEN@*/.bold())
             
@@ -29,16 +32,13 @@ struct MenuView: View {
                 if controlMode == .custom {
                     Section("Gesture assignments") {
                         ForEach(WheelchairMotion.allCases) { motion in
-                            Picker(motion.rawValue) {
-                                ForEach(Gestures.allCases) { gesture in
-                                    Text(gesture).tag(gesture)
-                                }
-                            }
+                            GesturePicker(motion: motion)
                         }
                     }
                 }
                 
                 Button("Start") {
+                    // go to a info/tutorial page about the chosen navigation control
                     // go to face view
                 }
                 .frame(maxWidth: .infinity)
@@ -53,7 +53,19 @@ struct MenuView: View {
             
             Spacer()
         }
-        .padding()
+    }
+}
+
+struct GesturePicker: View {
+    let motion: WheelchairMotion
+    @State private var gesture: Gesture = .none
+    
+    var body: some View {
+        Picker(motion.rawValue, selection: $gesture) {
+            ForEach(Gesture.allCases) { gesture in
+                Text(gesture.rawValue).tag(gesture)
+            }
+        }
     }
 }
 
