@@ -16,7 +16,7 @@ enum ControlMode: String, Identifiable, CaseIterable {
     case custom = "Custom"
 }
 
-enum Gesture: String, Identifiable, CaseIterable {
+enum Gesture: String, Identifiable, CaseIterable, Codable {
     var id: String { self.rawValue }
     
     case none = "None"
@@ -35,7 +35,7 @@ enum Gesture: String, Identifiable, CaseIterable {
     case browUpRight = "Brow Up Right"
 }
 
-enum WheelchairMotion: String, Identifiable, CaseIterable {
+enum WheelchairMotion: String, Identifiable, CaseIterable, Codable {
     var id: String { self.rawValue }
     
     case stop = "Stop"

@@ -99,7 +99,7 @@ class MotionParser {
         browOuterUpLeft: Float,
         browOuterUpRight: Float
     ) -> WheelsVelocity {
-        var left: Float = browDownLeft - browOuterUpLeft,
+        let left: Float = browDownLeft - browOuterUpLeft,
             right: Float = browDownRight - browOuterUpRight
         
         return WheelsVelocity(vel2: Vel2(left: left, right: right))

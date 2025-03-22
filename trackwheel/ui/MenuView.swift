@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct MenuView: View {
-    
     @State private var controlMode: ControlMode = Prefs.controlMode ?? .mouth
     
     var body: some View {
@@ -17,6 +16,7 @@ struct MenuView: View {
 
             Label("Trackwheel", systemImage: "wheelchair")
                 .font(/*@START_MENU_TOKEN@*/.title/*@END_MENU_TOKEN@*/.bold())
+                .padding()
             
             Spacer()
             
@@ -26,7 +26,11 @@ struct MenuView: View {
                         ForEach(ControlMode.allCases) { controlMode in
                             Text(controlMode.rawValue).tag(controlMode)
                         }
-                    }.pickerStyle(.menu)
+                    }
+                    .pickerStyle(.menu)
+                    .onChange(of: controlMode) { _, newMode in
+                        Prefs.controlMode = newMode
+                    }
                 }
                 
                 if controlMode == .custom {
@@ -38,6 +42,7 @@ struct MenuView: View {
                 }
                 
                 Button("Start") {
+                    print("\(String(describing: Prefs.customAssignments))")
                     // go to a info/tutorial page about the chosen navigation control
                     // go to face view
                 }
@@ -65,6 +70,13 @@ struct GesturePicker: View {
             ForEach(Gesture.allCases) { gesture in
                 Text(gesture.rawValue).tag(gesture)
             }
+        }
+        .onAppear {
+            gesture = Prefs.customAssignments?.gesture(for: motion) ?? .none
+        }
+        .onChange(of: gesture) { _, newGesture in
+            print("changed \(motion.rawValue) to \(newGesture.rawValue)")
+            Prefs.customAssignments?.saveGesture(for: motion, gesture: newGesture)
         }
     }
 }
