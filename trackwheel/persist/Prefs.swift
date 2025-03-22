@@ -40,6 +40,8 @@ struct Prefs {
     }
 }
 
+// MARK: For persisting gesture assignments
+
 struct GestureAssignment: Codable {
     var motion: WheelchairMotion
     var gesture: Gesture
