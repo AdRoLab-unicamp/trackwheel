@@ -57,6 +57,7 @@ class MotionParser {
             )
         case ControlMode.eyebrown:
             return parseEyebrownMotion(
+                browInnerUp: blendShapes[.browInnerUp]?.floatValue ?? 0,
                 browDownLeft: blendShapes[.browDownLeft]?.floatValue ?? 0,
                 browDownRight: blendShapes[.browDownRight]?.floatValue ?? 0,
                 browOuterUpLeft: blendShapes[.browOuterUpLeft]?.floatValue ?? 0,
@@ -94,6 +95,7 @@ class MotionParser {
     }
     
     func parseEyebrownMotion(
+        browInnerUp: Float,
         browDownLeft: Float,
         browDownRight: Float,
         browOuterUpLeft: Float,
