@@ -17,7 +17,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     @ViewBuilder
     var contentView: some View {
         if ARFaceTrackingConfiguration.isSupported {
-            MenuView()
+            ConfigView()
         } else {
             UnsupportedView()
         }
