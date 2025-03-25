@@ -10,12 +10,16 @@ import RealityKit
 import SwiftUI
 
 struct FaceView : View {
+    @StateObject private var viewModel = FaceViewModel()
+
     var body: some View {
-        FaceUIView().edgesIgnoringSafeArea(/*@START_MENU_TOKEN@*/.all/*@END_MENU_TOKEN@*/)
+        FaceUIView(viewModel: viewModel).edgesIgnoringSafeArea(/*@START_MENU_TOKEN@*/.all/*@END_MENU_TOKEN@*/)
     }
 }
 
 struct FaceUIView: UIViewRepresentable {
+    @ObservedObject var viewModel: FaceViewModel
+    
     func makeUIView(context: Context) -> ARSCNView {
         let config = ARFaceTrackingConfiguration()
         config.isLightEstimationEnabled = true
@@ -33,9 +37,15 @@ struct FaceUIView: UIViewRepresentable {
         // Empty implementation
     }
     
-    func makeCoordinator() -> Coordinator { Coordinator() }
+    func makeCoordinator() -> Coordinator { Coordinator(viewModel: viewModel) }
     
     class Coordinator: NSObject, ARSCNViewDelegate {
+        let viewModel: FaceViewModel
+
+        init(viewModel: FaceViewModel) {
+            self.viewModel = viewModel
+        }
+        
         func renderer(_ renderer: SCNSceneRenderer, nodeFor anchor: ARAnchor) -> SCNNode? {
             guard let device = MTLCreateSystemDefaultDevice() else { return nil }
             
@@ -50,8 +60,7 @@ struct FaceUIView: UIViewRepresentable {
                   let faceMesh = node.geometry as? ARSCNFaceGeometry else { return }
             
             faceMesh.update(from: faceAnchor.geometry)
-            let eyeShape = faceAnchor.blendShapes[.eyeBlinkRight]
-            print("Blink right: \(String(describing: eyeShape))")
+            viewModel.processShapes(from: faceAnchor.blendShapes)
         }
     }
 }

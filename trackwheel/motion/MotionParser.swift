@@ -46,7 +46,7 @@ class MotionParser {
                 mouthLeft: blendShapes[.mouthLeft]?.floatValue ?? 0,
                 mouthRight: blendShapes[.mouthRight]?.floatValue ?? 0
             )
-        case ControlMode.eye:
+        case ControlMode.eyes:
             return parseEyeMotion(
                 eyeLookInLeft: blendShapes[.eyeLookInLeft]?.floatValue ?? 0,
                 eyeLookInRight: blendShapes[.eyeLookInRight]?.floatValue ?? 0,
@@ -55,7 +55,7 @@ class MotionParser {
                 eyeBlinkLeft: blendShapes[.eyeBlinkLeft]?.floatValue ?? 0,
                 eyeBlinkRight: blendShapes[.eyeBlinkRight]?.floatValue ?? 0
             )
-        case ControlMode.eyebrown:
+        case ControlMode.eyebrows:
             return parseEyebrownMotion(
                 browInnerUp: blendShapes[.browInnerUp]?.floatValue ?? 0,
                 browDownLeft: blendShapes[.browDownLeft]?.floatValue ?? 0,
