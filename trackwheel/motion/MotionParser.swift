@@ -18,26 +18,62 @@ private extension Float {
 }
 
 class MotionParser {
-    
+
     private static var isMotionActive = false
     private static var canToggle = true
+
+    func isToggleGesture(blendShapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> Bool {
+        switch Prefs.controlMode {
+        case ControlMode.mouth: return blendShapes[.jawOpen]?.floatValue.isOverThreshold ?? false
+        case ControlMode.eyes: return isBlinkToggleGesture(blendShapes: blendShapes)
+        case ControlMode.eyebrows: return blendShapes[.browInnerUp]?.floatValue.isOverThreshold ?? false
+        case ControlMode.custom: return getShapeValueFromPref(pref: Prefs.getMotionGesture(key: Prefs.keyToggle), shapes: blendShapes).isOverThreshold
+        }
+    }
+
+    func isBlinkToggleGesture(blendShapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> Bool {
+        let leftEyeLookRight = blendShapes[.eyeLookInLeft]?.floatValue.isOverThreshold ?? false
+        let rightEyeBlink = blendShapes[.eyeBlinkRight]?.floatValue.isOverThreshold ?? false
+        return leftEyeLookRight && rightEyeBlink
+    }
     
-    private func parseShapesIntoMotion(from blendShapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> Velocity? {
+    func getShapeValueFromPref(pref: CustomGesture, shapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> Float {
+        return switch pref {
+        case .none: 0.0
+        case .jawOpen: shapes[.jawOpen]?.floatValue ?? 0
+        case .mouthLeft: shapes[.mouthLeft]?.floatValue ?? 0
+        case .mouthRight: shapes[.mouthRight]?.floatValue ?? 0
+        case .mouthPucker: shapes[.mouthPucker]?.floatValue ?? 0
+        case .smile: ((shapes[.mouthSmileLeft]?.floatValue ?? 0) + (shapes[.mouthSmileRight]?.floatValue ?? 0)) / 2
+        case .eyeLookUp: shapes[.eyeLookUpLeft]?.floatValue ?? 0
+        case .eyeLookDown: shapes[.eyeLookDownLeft]?.floatValue ?? 0
+        case .eyeLookLeft: shapes[.eyeLookOutLeft]?.floatValue ?? 0
+        case .eyeLookRight: shapes[.eyeLookOutRight]?.floatValue ?? 0
+        case .eyeBlinkLeft: shapes[.eyeBlinkLeft]?.floatValue ?? 0
+        case .eyeBlinkRight: shapes[.eyeBlinkRight]?.floatValue ?? 0
+        case .browUpLeft: shapes[.browOuterUpLeft]?.floatValue ?? 0
+        case .browUpRight: shapes[.browOuterUpRight]?.floatValue ?? 0
+        case .browDownLeft: shapes[.browDownLeft]?.floatValue ?? 0
+        case .browDownRight: shapes[.browDownRight]?.floatValue ?? 0
+        }
+    }
+
+    func parseShapesIntoMotion(from blendShapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> Velocity? {
         let jawOpen = blendShapes[.jawOpen]?.floatValue ?? 0
-        
+
         if (!jawOpen.isOverThreshold) {
             MotionParser.canToggle = true
         }
-    
+
         if (jawOpen.isOverThreshold && MotionParser.canToggle) {
             MotionParser.isMotionActive = !MotionParser.isMotionActive
             MotionParser.canToggle = false
             print("toggled motion: \(MotionParser.isMotionActive)")
         }
-        
+
         if (!MotionParser.isMotionActive) { return nil }
-        
-        switch Prefs.controlMode ?? .mouth {
+
+        switch Prefs.controlMode {
         case ControlMode.mouth:
             return parseMouthMotion(
                 mouthPucker: blendShapes[.mouthPucker]?.floatValue ?? 0,
@@ -68,8 +104,8 @@ class MotionParser {
             return nil
         }
     }
-    
-    func parseMouthMotion(
+
+    private func parseMouthMotion(
         mouthPucker: Float,
         mouthSmileLeft: Float,
         mouthSmileRight: Float,
@@ -90,11 +126,11 @@ class MotionParser {
             left = mouthLeft.normalize
             right = mouthRight.normalize
         }
-        
+
         return WheelsVelocity(vel2: Vel2(left: left, right: right))
     }
-    
-    func parseEyebrownMotion(
+
+    private func parseEyebrownMotion(
         browInnerUp: Float,
         browDownLeft: Float,
         browDownRight: Float,
@@ -103,11 +139,11 @@ class MotionParser {
     ) -> WheelsVelocity {
         let left: Float = browDownLeft - browOuterUpLeft,
             right: Float = browDownRight - browOuterUpRight
-        
+
         return WheelsVelocity(vel2: Vel2(left: left, right: right))
     }
 
-    func parseEyeMotion(
+    private func parseEyeMotion(
         eyeLookInLeft: Float,
         eyeLookInRight: Float,
         eyeLookOutLeft: Float,

@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import ARKit
 
 enum ControlMode: String, Identifiable, CaseIterable {
     var id: String { self.rawValue }
@@ -35,13 +36,4 @@ enum CustomGesture: String, Identifiable, CaseIterable {
     case browUpRight = "Raise Right Eyebrow"
     case browDownLeft = "Lower Left Eyebrow"
     case browDownRight = "Lower Right Eyebrow"
-}
-
-enum WheelchairMotion {
-    case start
-    case stop
-    case forward
-    case backward
-    case steerLeft
-    case steerRight
 }

@@ -24,11 +24,8 @@ struct MenuView: View {
     @AppStorage(Prefs.keySteerRight)
     private var steerRightGesture: String = CustomGesture.none.id
     
-    @AppStorage(Prefs.keyStart)
-    private var startGesture: String = CustomGesture.none.id
-    
-    @AppStorage(Prefs.keyStop)
-    private var stopGesture: String = CustomGesture.none.id
+    @AppStorage(Prefs.keyToggle)
+    private var toggleGesture: String = CustomGesture.none.id
     
     
     var body: some View {
@@ -47,8 +44,7 @@ struct MenuView: View {
             
             if controlMode == ControlMode.custom.id {
                 Section("Custom assignments") {
-                    CustomGestureView(title: "Start", binding: $startGesture)
-                    CustomGestureView(title: "Stop", binding: $stopGesture)
+                    CustomGestureView(title: "Start/Stop", binding: $toggleGesture)
                     CustomGestureView(title: "Forward", binding: $forwardGesture)
                     CustomGestureView(title: "Backward", binding: $backwardGesture)
                     CustomGestureView(title: "Steer Left", binding: $steerLeftGesture)

@@ -14,20 +14,19 @@ struct Prefs {
     static let keyControlMode = "controlMode"
     
     // Custom
-    static let keyStart = "keyStart"
-    static let keyStop = "keyStop"
+    static let keyToggle = "keyToggle"
     static let keyForward = "keyForward"
     static let keyBackward = "keyBackward"
     static let keySteerLeft = "keySteerLeft"
     static let keySteerRight = "keySteerRight"
     
     // MARK: Control Mode
-    static var controlMode: ControlMode? {
+    static var controlMode: ControlMode {
         get {
-            guard let rawValue = defaults.string(forKey: keyControlMode) else { return nil }
-            return ControlMode(rawValue: rawValue)
+            guard let rawValue = defaults.string(forKey: keyControlMode) else { return .mouth }
+            return ControlMode(rawValue: rawValue) ?? .mouth
         }
-        set { defaults.set(newValue?.rawValue, forKey: keyControlMode) }
+        set { defaults.set(newValue.rawValue, forKey: keyControlMode) }
     }
     
     // Custom gesture
