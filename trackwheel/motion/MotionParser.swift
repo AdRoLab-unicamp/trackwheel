@@ -8,7 +8,7 @@
 import Foundation
 import ARKit
 
-private let motionThreshold: Float = 0.79
+private let motionThreshold: Float = 0.8
 private let maxWheelVelocity: Float = 30
 
 private extension Float {
@@ -26,15 +26,15 @@ class MotionParser {
         switch Prefs.controlMode {
         case ControlMode.mouth: return blendShapes[.jawOpen]?.floatValue.isOverThreshold ?? false
         case ControlMode.eyes: return isBlinkToggleGesture(blendShapes: blendShapes)
-        case ControlMode.eyebrows: return blendShapes[.browInnerUp]?.floatValue.isOverThreshold ?? false
+        case ControlMode.eyebrows: return isBlinkToggleGesture(blendShapes: blendShapes)
         case ControlMode.custom: return getShapeValueFromPref(pref: Prefs.getMotionGesture(key: Prefs.keyToggle), shapes: blendShapes).isOverThreshold
         }
     }
 
     func isBlinkToggleGesture(blendShapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> Bool {
-        let leftEyeLookRight = blendShapes[.eyeLookInLeft]?.floatValue.isOverThreshold ?? false
-        let rightEyeBlink = blendShapes[.eyeBlinkRight]?.floatValue.isOverThreshold ?? false
-        return leftEyeLookRight && rightEyeBlink
+        let eyeBlinkLeft = blendShapes[.eyeBlinkLeft]?.floatValue.isOverThreshold ?? false
+        let eyeBlinkRight = (blendShapes[.eyeBlinkRight]?.floatValue ?? 1) < 0.3
+        return eyeBlinkLeft && eyeBlinkRight
     }
     
     func getShapeValueFromPref(pref: CustomGesture, shapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> Float {
@@ -58,7 +58,7 @@ class MotionParser {
         }
     }
 
-    func parseShapesIntoMotion(from blendShapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> Velocity? {
+    func parseShapesIntoMotion(from blendShapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> WheelsVelocity? {
         let jawOpen = blendShapes[.jawOpen]?.floatValue ?? 0
 
         if (!jawOpen.isOverThreshold) {
@@ -93,7 +93,6 @@ class MotionParser {
             )
         case ControlMode.eyebrows:
             return parseEyebrownMotion(
-                browInnerUp: blendShapes[.browInnerUp]?.floatValue ?? 0,
                 browDownLeft: blendShapes[.browDownLeft]?.floatValue ?? 0,
                 browDownRight: blendShapes[.browDownRight]?.floatValue ?? 0,
                 browOuterUpLeft: blendShapes[.browOuterUpLeft]?.floatValue ?? 0,
@@ -112,7 +111,7 @@ class MotionParser {
         mouthLeft: Float,
         mouthRight: Float
     ) -> WheelsVelocity {
-        let mouthSmile = (mouthSmileLeft + mouthRight) / 2
+        let mouthSmile = (mouthSmileLeft + mouthSmileRight) / 2
         var left: Float = 0, right: Float = 0
         
         if (mouthSmile.isOverThreshold) {
@@ -131,7 +130,6 @@ class MotionParser {
     }
 
     private func parseEyebrownMotion(
-        browInnerUp: Float,
         browDownLeft: Float,
         browDownRight: Float,
         browOuterUpLeft: Float,
@@ -139,7 +137,7 @@ class MotionParser {
     ) -> WheelsVelocity {
         let left: Float = browDownLeft - browOuterUpLeft,
             right: Float = browDownRight - browOuterUpRight
-
+        // needs fixing on steering
         return WheelsVelocity(vel2: Vel2(left: left, right: right))
     }
 
@@ -151,8 +149,8 @@ class MotionParser {
         eyeBlinkLeft: Float,
         eyeBlinkRight: Float
     ) -> WheelsVelocity {
-        // blink one eye to stop
-        // keep it blinked to start movement
-        return WheelsVelocity(vel2: Vel2(left: 10.0, right: 10.0))
+        let left: Float = (eyeLookOutLeft + eyeLookInRight) / 2,
+            right: Float = (eyeLookOutRight + eyeLookInLeft) / 2
+        return WheelsVelocity(vel2: Vel2(left: left.normalize, right: right.normalize))
     }
 }

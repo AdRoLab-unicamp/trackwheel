@@ -33,13 +33,9 @@ class FaceViewModel: ObservableObject {
 
         if isMotionActive && lastIssuedCommandTime.timeIntervalSinceNow <= requestTimeInterval {
             lastIssuedCommandTime = Date()
-            print("sending request...")
-
-//            let eyeBlinkLeft = blendShapes[.eyeBlinkLeft]?.floatValue
-//            let rightEyeBlink = blendShapes[.eyeBlinkRight]?.floatValue
-//
-//            print("eyeBlinkLeft \(eyeBlinkLeft)")
-//            print("-")
+            if let vel = motionParser.parseShapesIntoMotion(from: blendShapes) {
+                print("send \(vel)")
+            }
         }
     }
 }
