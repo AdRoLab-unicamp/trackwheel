@@ -13,7 +13,6 @@ enum ControlMode: String, Identifiable, CaseIterable {
     
     case eyes = "Eyes"
     case mouth = "Mouth"
-    case eyebrows = "Eyebrows"
     case custom = "Custom"
 }
 
