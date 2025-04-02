@@ -16,6 +16,14 @@ struct RotVelocity: Velocity {
 }
 
 struct Vel2 : Velocity { let left: Float; let right: Float }
-struct WheelsVelocity: Velocity {
+struct WheelsVelocity: Velocity, CustomStringConvertible {
     let vel2: Vel2
+    
+    static var zero: WheelsVelocity {
+        return WheelsVelocity(vel2: Vel2(left: 0, right: 0))
+    }
+
+    var description: String {
+        return String(format: "WheelsVelocity(%.2f, %.2f)", vel2.left, vel2.right)
+    }
 }

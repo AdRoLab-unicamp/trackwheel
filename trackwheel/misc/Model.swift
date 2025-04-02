@@ -13,7 +13,8 @@ enum ControlMode: String, Identifiable, CaseIterable {
     
     case eyes = "Eyes"
     case mouth = "Mouth"
-    case custom = "Custom"
+    case head = "Head orientation"
+    case custom = "Custom" // TODO: implement this!!!!!
 }
 
 enum CustomGesture: String, Identifiable, CaseIterable {

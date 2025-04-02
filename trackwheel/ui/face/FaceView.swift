@@ -6,8 +6,8 @@
 //
 
 import ARKit
-import RealityKit
 import SwiftUI
+import SceneKit
 
 struct FaceView : View {
     @StateObject private var viewModel = FaceViewModel()
@@ -23,10 +23,12 @@ struct FaceUIView: UIViewRepresentable {
     func makeUIView(context: Context) -> ARSCNView {
         let config = ARFaceTrackingConfiguration()
         config.isLightEstimationEnabled = true
+        config.maximumNumberOfTrackedFaces = 1
+        config.isWorldTrackingEnabled = false
 
         let view = ARSCNView(frame: .zero)
         view.session = ARSession()
-        view.session.run(config)
+        view.session.run(config, options: [.resetTracking, .removeExistingAnchors])
         view.delegate = context.coordinator
         view.scene = SCNScene()
         
@@ -45,6 +47,7 @@ struct FaceUIView: UIViewRepresentable {
 
     class Coordinator: NSObject, ARSCNViewDelegate {
         let viewModel: FaceViewModel
+        let controlMode = Prefs.controlMode
 
         init(viewModel: FaceViewModel) {
             self.viewModel = viewModel
@@ -56,7 +59,13 @@ struct FaceUIView: UIViewRepresentable {
             let geometry = ARSCNFaceGeometry(device: device)
             geometry?.firstMaterial?.fillMode = .lines
             
-            return SCNNode(geometry: geometry)
+            let node = SCNNode(geometry: geometry)
+            
+            if controlMode == .head {
+                addHeadAxis(node: node)
+            }
+            
+            return node
         }
 
         func renderer(_ renderer: SCNSceneRenderer, didUpdate node: SCNNode, for anchor: ARAnchor) {
@@ -64,7 +73,13 @@ struct FaceUIView: UIViewRepresentable {
                   let faceMesh = node.geometry as? ARSCNFaceGeometry else { return }
 
             faceMesh.update(from: faceAnchor.geometry)
-            viewModel.processShapes(from: faceAnchor.blendShapes)
+            viewModel.processFace(from: faceAnchor)
+        }
+        
+        private func addHeadAxis(node: SCNNode) {
+            let headNode = SCNReferenceNode(named: "headPointer")
+            headNode.simdPivot = float4x4(diagonal: [3, 3, 3, 1])
+            node.addChildNode(headNode)
         }
     }
 }

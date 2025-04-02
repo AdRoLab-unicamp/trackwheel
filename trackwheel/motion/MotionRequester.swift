@@ -13,28 +13,54 @@ class MotionRequester {
     // MARK: HTTP
     
     private func sendHTTPRequest(route: String, body: Velocity?) {
-        let url = "\(MotionRequester.baseUrl)/\(route)"
-        var req = URLRequest(url: URL(string: url)!)
-        req.httpMethod = "POST"
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        
-        if (body != nil) {
-            req.httpBody = try! JSONEncoder().encode(body!)
-        }
-        
-        URLSession.shared.dataTask(with: req) { data, res, error in
-            if let error = error {
-                print("HTTP req failed: \(error.localizedDescription)")
-            } else if let data = data {
-                print("HTTP data: \(data)")
+        DispatchQueue.main.async {
+            let url = "\(MotionRequester.baseUrl)/\(route)"
+            var req = URLRequest(url: URL(string: url)!)
+            req.httpMethod = "POST"
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            
+            if (body != nil) {
+                req.httpBody = try! JSONEncoder().encode(body!)
             }
-        }.resume()
+            
+            URLSession.shared.dataTask(with: req) { data, res, error in
+                if let error = error {
+                    print("HTTP req failed: \(error.localizedDescription)")
+                } else if let data = data {
+                    print("HTTP data: \(data)")
+                }
+            }.resume()
+        }
+    }
+    
+    private func sendTestRequest(body: Velocity?) {
+        DispatchQueue.main.async {
+            let url = "https://httpbin.org/post"
+            var req = URLRequest(url: URL(string: url)!)
+            req.httpMethod = "POST"
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            
+            if (body != nil) {
+                req.httpBody = try! JSONEncoder().encode(body!)
+            } else {
+                req.httpBody = try! JSONEncoder().encode("STOOPPPPPPPPP")
+            }
+            
+            URLSession.shared.dataTask(with: req) { data, res, error in
+                if let error = error {
+                    print("HTTP req failed: \(error.localizedDescription)")
+                } else if let data = data, let body = String(data: data, encoding: .utf8) {
+                    print("HTTP data: \(body)")
+                }
+            }.resume()
+        }
     }
     
     // MARK: Stop
     
     func sendStop() {
-        sendHTTPRequest(route: "stop", body: nil)
+//        sendHTTPRequest(route: "stop", body: nil)
+        sendTestRequest(body: nil)
     }
     
     // MARK: Linear Velocity
@@ -49,9 +75,9 @@ class MotionRequester {
     
     // MARK: Per-wheel Velocity
     
-    func sendWheelVelocity(left: Float, right: Float) {
-        let vel2 = Vel2(left: left, right: right)
-        sendHTTPRequest(route: "vel2", body: WheelsVelocity(vel2: vel2))
+    func sendWheelVelocity(vel: WheelsVelocity) {
+//        sendHTTPRequest(route: "vel2", body: vel)
+        sendTestRequest(body: vel)
     }
     
 }
