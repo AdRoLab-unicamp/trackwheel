@@ -32,7 +32,7 @@ enum CustomGesture: String, Identifiable, CaseIterable {
     case eyeLookRight = "Look Right"
     case eyeBlinkLeft = "Blink Left Eye"
     case eyeBlinkRight = "Blink Right Eye"
-    case browUpLeft = "Raise Left Eyebrow"
+    case browUpLeft = "Raise Left Eyebrow" // TODO: perhaps we'll need to fuse both brows, individual detection doesn't seem to work
     case browUpRight = "Raise Right Eyebrow"
     case browDownLeft = "Lower Left Eyebrow"
     case browDownRight = "Lower Right Eyebrow"

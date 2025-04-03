@@ -92,8 +92,7 @@ class MotionParser {
         case ControlMode.head:
             return parseHeadMotion(faceAnchor: faceAnchor)
         case ControlMode.custom:
-            // do nothing, for now
-            return nil
+            return parseCustomMotion(blendShapes: faceAnchor.blendShapes)
         }
     }
 
@@ -154,6 +153,26 @@ class MotionParser {
         return WheelsVelocity(vel2: Vel2(left: (left * vel).normalize, right: (right * vel).normalize))
     }
     
+    private func parseCustomMotion(blendShapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> WheelsVelocity {
+        let forward = getShapeValueFromPref(pref: Prefs.getMotionGesture(key: Prefs.keyForward), shapes: blendShapes)
+        if forward.isOverThreshold {
+            return WheelsVelocity(vel2: Vel2(left: forward.normalize, right: forward.normalize))
+        }
+        let backward = getShapeValueFromPref(pref: Prefs.getMotionGesture(key: Prefs.keyBackward), shapes: blendShapes)
+        if backward.isOverThreshold {
+            return WheelsVelocity(vel2: Vel2(left: -backward.normalize, right: -backward.normalize))
+        }
+        let steerLeft = getShapeValueFromPref(pref: Prefs.getMotionGesture(key: Prefs.keySteerLeft), shapes: blendShapes)
+        if steerLeft.isOverThreshold {
+            return WheelsVelocity(vel2: Vel2(left: -steerLeft.normalize, right: steerLeft.normalize))
+        }
+        let steerRight = getShapeValueFromPref(pref: Prefs.getMotionGesture(key: Prefs.keySteerRight), shapes: blendShapes)
+        if steerRight.isOverThreshold {
+            return WheelsVelocity(vel2: Vel2(left: steerRight.normalize, right: -steerRight.normalize))
+        }
+        return WheelsVelocity(vel2: Vel2(left: 0, right: 0))
+    }
+    
     var pivotTransform: simd_float3x3? = nil
     
     private func parseHeadMotion(faceAnchor: ARFaceAnchor) -> WheelsVelocity {
@@ -167,8 +186,8 @@ class MotionParser {
         
 //        print(String(format: "pitch: %.2f - yaw: %.2f", pitch, yaw))
         
-        let left = -yaw
-        let right = pitch * -yaw
+        let left = pitch - yaw
+        let right = pitch + yaw
 
         return WheelsVelocity(vel2: Vel2(left: left.normalize, right: right.normalize))
     }
