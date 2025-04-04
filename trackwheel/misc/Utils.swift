@@ -20,6 +20,12 @@ extension SCNReferenceNode {
     }
 }
 
+extension Optional where Wrapped == NSNumber {
+    var floatOrZero: Float {
+        return self?.floatValue ?? 0
+    }
+}
+
 extension ARFaceAnchor {
     var currentHeadTransform: simd_float3x3 {
         return simd_float3x3(

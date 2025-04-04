@@ -40,7 +40,7 @@ class MotionParser {
     }
 
     func isBlinkToggleGesture(blendShapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> Bool {
-        let eyeBlinkLeft = (blendShapes[.eyeBlinkLeft]?.floatValue ?? 0) > 0.9
+        let eyeBlinkLeft = blendShapes[.eyeBlinkLeft].floatOrZero > 0.9
         let eyeBlinkRight = (blendShapes[.eyeBlinkRight]?.floatValue ?? 1) < 0.2
         return eyeBlinkLeft && eyeBlinkRight
     }
@@ -48,21 +48,19 @@ class MotionParser {
     func getShapeValueFromPref(pref: CustomGesture, shapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> Float {
         return switch pref {
         case .none: 0.0
-        case .jawOpen: shapes[.jawOpen]?.floatValue ?? 0
-        case .mouthLeft: shapes[.mouthLeft]?.floatValue ?? 0
-        case .mouthRight: shapes[.mouthRight]?.floatValue ?? 0
-        case .mouthPucker: shapes[.mouthPucker]?.floatValue ?? 0
-        case .smile: ((shapes[.mouthSmileLeft]?.floatValue ?? 0) + (shapes[.mouthSmileRight]?.floatValue ?? 0)) / 2
-        case .eyeLookUp: shapes[.eyeLookUpLeft]?.floatValue ?? 0
-        case .eyeLookDown: shapes[.eyeLookDownLeft]?.floatValue ?? 0
-        case .eyeLookLeft: shapes[.eyeLookOutLeft]?.floatValue ?? 0
-        case .eyeLookRight: shapes[.eyeLookOutRight]?.floatValue ?? 0
-        case .eyeBlinkLeft: shapes[.eyeBlinkLeft]?.floatValue ?? 0
-        case .eyeBlinkRight: shapes[.eyeBlinkRight]?.floatValue ?? 0
-        case .browUpLeft: shapes[.browOuterUpLeft]?.floatValue ?? 0
-        case .browUpRight: shapes[.browOuterUpRight]?.floatValue ?? 0
-        case .browDownLeft: shapes[.browDownLeft]?.floatValue ?? 0
-        case .browDownRight: shapes[.browDownRight]?.floatValue ?? 0
+        case .jawOpen: shapes[.jawOpen].floatOrZero
+        case .mouthLeft: shapes[.mouthLeft].floatOrZero
+        case .mouthRight: shapes[.mouthRight].floatOrZero
+        case .mouthPucker: shapes[.mouthPucker].floatOrZero
+        case .smile: (shapes[.mouthSmileLeft].floatOrZero + shapes[.mouthSmileRight].floatOrZero) / 2
+        case .eyeLookUp: shapes[.eyeLookUpLeft].floatOrZero
+        case .eyeLookDown: shapes[.eyeLookDownLeft].floatOrZero
+        case .eyeLookLeft: shapes[.eyeLookOutLeft].floatOrZero
+        case .eyeLookRight: shapes[.eyeLookOutRight].floatOrZero
+        case .eyeBlinkLeft: shapes[.eyeBlinkLeft].floatOrZero
+        case .eyeBlinkRight: shapes[.eyeBlinkRight].floatOrZero
+        case .browsRaise: (shapes[.browInnerUp].floatOrZero + shapes[.browOuterUpLeft].floatOrZero + shapes[.browOuterUpRight].floatOrZero) / 3
+        case .browsLower: (shapes[.browDownLeft].floatOrZero + shapes[.browDownRight].floatOrZero) / 2
         }
     }
 
@@ -70,24 +68,24 @@ class MotionParser {
         switch Prefs.controlMode {
         case ControlMode.mouth:
             return parseMouthMotion(
-                mouthPucker: faceAnchor.blendShapes[.mouthPucker]?.floatValue ?? 0,
-                mouthSmileLeft: faceAnchor.blendShapes[.mouthSmileLeft]?.floatValue ?? 0,
-                mouthSmileRight: faceAnchor.blendShapes[.mouthSmileRight]?.floatValue ?? 0,
-                mouthLeft: faceAnchor.blendShapes[.mouthLeft]?.floatValue ?? 0,
-                mouthRight: faceAnchor.blendShapes[.mouthRight]?.floatValue ?? 0
+                mouthPucker: faceAnchor.blendShapes[.mouthPucker].floatOrZero,
+                mouthSmileLeft: faceAnchor.blendShapes[.mouthSmileLeft].floatOrZero,
+                mouthSmileRight: faceAnchor.blendShapes[.mouthSmileRight].floatOrZero,
+                mouthLeft: faceAnchor.blendShapes[.mouthLeft].floatOrZero,
+                mouthRight: faceAnchor.blendShapes[.mouthRight].floatOrZero
             )
         case ControlMode.eyes:
             return parseEyeMotion(
-                eyeLookInLeft: faceAnchor.blendShapes[.eyeLookInLeft]?.floatValue ?? 0,
-                eyeLookInRight: faceAnchor.blendShapes[.eyeLookInRight]?.floatValue ?? 0,
-                eyeLookOutLeft: faceAnchor.blendShapes[.eyeLookOutLeft]?.floatValue ?? 0,
-                eyeLookOutRight: faceAnchor.blendShapes[.eyeLookOutRight]?.floatValue ?? 0,
-                eyeBlinkLeft: faceAnchor.blendShapes[.eyeBlinkLeft]?.floatValue ?? 0,
-                eyeBlinkRight: faceAnchor.blendShapes[.eyeBlinkRight]?.floatValue ?? 0,
-                browDownLeft: faceAnchor.blendShapes[.browDownLeft]?.floatValue ?? 0,
-                browDownRight: faceAnchor.blendShapes[.browDownRight]?.floatValue ?? 0,
-                browOuterUpLeft: faceAnchor.blendShapes[.browOuterUpLeft]?.floatValue ?? 0,
-                browOuterUpRight: faceAnchor.blendShapes[.browOuterUpRight]?.floatValue ?? 0
+                eyeLookInLeft: faceAnchor.blendShapes[.eyeLookInLeft].floatOrZero,
+                eyeLookInRight: faceAnchor.blendShapes[.eyeLookInRight].floatOrZero,
+                eyeLookOutLeft: faceAnchor.blendShapes[.eyeLookOutLeft].floatOrZero,
+                eyeLookOutRight: faceAnchor.blendShapes[.eyeLookOutRight].floatOrZero,
+                eyeBlinkLeft: faceAnchor.blendShapes[.eyeBlinkLeft].floatOrZero,
+                eyeBlinkRight: faceAnchor.blendShapes[.eyeBlinkRight].floatOrZero,
+                browDownLeft: faceAnchor.blendShapes[.browDownLeft].floatOrZero,
+                browDownRight: faceAnchor.blendShapes[.browDownRight].floatOrZero,
+                browOuterUpLeft: faceAnchor.blendShapes[.browOuterUpLeft].floatOrZero,
+                browOuterUpRight: faceAnchor.blendShapes[.browOuterUpRight].floatOrZero
             )
         case ControlMode.head:
             return parseHeadMotion(faceAnchor: faceAnchor)
