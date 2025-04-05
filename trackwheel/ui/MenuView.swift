@@ -27,6 +27,9 @@ struct MenuView: View {
     @AppStorage(Prefs.keyToggle)
     private var toggleGesture: String = CustomGesture.none.id
     
+    @State
+    private var maxVelocity = Prefs.maxVelocity
+    
     
     var body: some View {
         Label("Trackwheel", systemImage: "wheelchair")
@@ -49,6 +52,16 @@ struct MenuView: View {
                     CustomGestureView(title: "Backward", binding: $backwardGesture)
                     CustomGestureView(title: "Steer Left", binding: $steerLeftGesture)
                     CustomGestureView(title: "Steer Right", binding: $steerRightGesture)
+                }
+            }
+            
+            Section("Max Velocity") {
+                HStack {
+                    Slider(value: $maxVelocity, in: 1...50, step: 0.5)
+                    .onChange(of: maxVelocity) {
+                        Prefs.maxVelocity = maxVelocity
+                    }
+                    Text(String(format:"%.2f", maxVelocity))
                 }
             }
 

@@ -11,7 +11,7 @@ import simd
 
 private let motionThreshold: Float = 0.8
 private let detectionThreshold: Float = 0.3
-private let maxWheelVelocity: Float = 30
+private var maxWheelVelocity: Float { Prefs.maxVelocity }
 
 private extension Float {
     var isOverThreshold: Bool { self >= motionThreshold }
@@ -31,7 +31,6 @@ class MotionParser {
     }
     
     func onToggleMotion(faceAnchor: ARFaceAnchor, isActive: Bool) {
-        print("on toggle")
         pivotTransform = isActive ? faceAnchor.currentHeadTransform : nil
     }
     
@@ -153,21 +152,17 @@ class MotionParser {
     
     private func parseCustomMotion(blendShapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> WheelsVelocity {
         let forward = getShapeValueFromPref(pref: Prefs.getMotionGesture(key: Prefs.keyForward), shapes: blendShapes)
-        if forward.isOverThreshold {
-            return WheelsVelocity(vel2: Vel2(left: forward.normalize, right: forward.normalize))
-        }
+        if forward.isOverThreshold { return WheelsVelocity(vel2: Vel2(left: forward.normalize, right: forward.normalize)) }
+
         let backward = getShapeValueFromPref(pref: Prefs.getMotionGesture(key: Prefs.keyBackward), shapes: blendShapes)
-        if backward.isOverThreshold {
-            return WheelsVelocity(vel2: Vel2(left: -backward.normalize, right: -backward.normalize))
-        }
+        if backward.isOverThreshold { return WheelsVelocity(vel2: Vel2(left: -backward.normalize, right: -backward.normalize)) }
+
         let steerLeft = getShapeValueFromPref(pref: Prefs.getMotionGesture(key: Prefs.keySteerLeft), shapes: blendShapes)
-        if steerLeft.isOverThreshold {
-            return WheelsVelocity(vel2: Vel2(left: -steerLeft.normalize, right: steerLeft.normalize))
-        }
+        if steerLeft.isOverThreshold { return WheelsVelocity(vel2: Vel2(left: -steerLeft.normalize, right: steerLeft.normalize)) }
+
         let steerRight = getShapeValueFromPref(pref: Prefs.getMotionGesture(key: Prefs.keySteerRight), shapes: blendShapes)
-        if steerRight.isOverThreshold {
-            return WheelsVelocity(vel2: Vel2(left: steerRight.normalize, right: -steerRight.normalize))
-        }
+        if steerRight.isOverThreshold { return WheelsVelocity(vel2: Vel2(left: steerRight.normalize, right: -steerRight.normalize)) }
+
         return WheelsVelocity(vel2: Vel2(left: 0, right: 0))
     }
     

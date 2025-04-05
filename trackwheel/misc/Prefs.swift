@@ -12,6 +12,7 @@ struct Prefs {
     
     // MARK: Keys
     static let keyControlMode = "controlMode"
+    static let keyMaxVelocity = "maxVelocity"
     
     // Custom
     static let keyToggle = "keyToggle"
@@ -19,8 +20,7 @@ struct Prefs {
     static let keyBackward = "keyBackward"
     static let keySteerLeft = "keySteerLeft"
     static let keySteerRight = "keySteerRight"
-    
-    // MARK: Control Mode
+
     static var controlMode: ControlMode {
         get {
             guard let rawValue = defaults.string(forKey: keyControlMode) else { return .mouth }
@@ -28,8 +28,12 @@ struct Prefs {
         }
         set { defaults.set(newValue.rawValue, forKey: keyControlMode) }
     }
-    
-    // Custom gesture
+
+    static var maxVelocity: Float {
+        get { return defaults.float(forKey: keyMaxVelocity) }
+        set { defaults.set(newValue, forKey: keyMaxVelocity) }
+    }
+
     static func getMotionGesture(key: String) -> CustomGesture {
         guard let rawValue = defaults.string(forKey: key) else { return .none }
         return CustomGesture(rawValue: rawValue) ?? .none
