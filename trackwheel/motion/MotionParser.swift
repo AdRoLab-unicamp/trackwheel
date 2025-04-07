@@ -177,11 +177,16 @@ class MotionParser {
         let yaw = atan2(-diffMat[2][0], sqrt(diffMat[2][1] * diffMat[2][1] + diffMat[2][2] * diffMat[2][2]))
 //        let roll = atan2(diffMat[1][0], diffMat[0][0])
         
-//        print(String(format: "pitch: %.2f - yaw: %.2f", pitch, yaw))
+        var left = -yaw
+        var right = yaw
         
-        let left = pitch - yaw
-        let right = pitch + yaw
-
+        if abs(pitch) > abs(left) && abs(pitch) > abs(right) {
+            left = pitch
+            right = pitch
+        }
+        
+//        print(String(format: "yaw: %.2f - pitch: %.2f | left: %.2f - right: %.2f", yaw, pitch, left, right))
+        
         return WheelsVelocity(vel2: Vel2(left: left.normalize, right: right.normalize))
     }
 }

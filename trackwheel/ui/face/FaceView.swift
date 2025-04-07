@@ -13,7 +13,14 @@ struct FaceView : View {
     @StateObject private var viewModel = FaceViewModel()
 
     var body: some View {
-        FaceUIView(viewModel: viewModel).edgesIgnoringSafeArea(/*@START_MENU_TOKEN@*/.all/*@END_MENU_TOKEN@*/)
+        ZStack {
+            FaceUIView(viewModel: viewModel).edgesIgnoringSafeArea(/*@START_MENU_TOKEN@*/.all/*@END_MENU_TOKEN@*/)
+            if (viewModel.isViewLoaded) {
+                OverlayView(viewModel: viewModel)
+            } else {
+                LoadingView()
+            }
+        }
     }
 }
 
@@ -27,10 +34,10 @@ struct FaceUIView: UIViewRepresentable {
         config.isWorldTrackingEnabled = false
 
         let view = ARSCNView(frame: .zero)
-        view.session = ARSession()
-        view.session.run(config, options: [.resetTracking, .removeExistingAnchors])
-        view.delegate = context.coordinator
         view.scene = SCNScene()
+        view.delegate = context.coordinator
+        view.session.delegate = context.coordinator
+        view.session.run(config, options: [.resetTracking, .removeExistingAnchors])
         
         return view
     }
@@ -45,7 +52,7 @@ struct FaceUIView: UIViewRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator(viewModel: viewModel) }
 
-    class Coordinator: NSObject, ARSCNViewDelegate {
+    class Coordinator: NSObject, ARSCNViewDelegate, ARSessionDelegate {
         let viewModel: FaceViewModel
         let controlMode = Prefs.controlMode
 
@@ -73,7 +80,15 @@ struct FaceUIView: UIViewRepresentable {
                   let faceMesh = node.geometry as? ARSCNFaceGeometry else { return }
 
             faceMesh.update(from: faceAnchor.geometry)
-            viewModel.processFace(from: faceAnchor)
+            DispatchQueue.main.async {
+                self.viewModel.processFace(from: faceAnchor)
+            }
+        }
+        
+        func session(_ session: ARSession, didUpdate frame: ARFrame) {
+            DispatchQueue.main.async {
+                self.viewModel.isViewLoaded = true
+            }
         }
         
         private func addHeadAxis(node: SCNNode) {
@@ -83,6 +98,37 @@ struct FaceUIView: UIViewRepresentable {
         }
     }
 }
+
+struct OverlayView: View {
+    @ObservedObject var viewModel: FaceViewModel
+    
+    var body: some View {
+        VStack {
+            Spacer()
+            HStack {
+                Text(viewModel.isMotionActive ? "Moving..." : "Stopped.")
+                    .padding()
+                    .background(viewModel.isMotionActive ? .green : .gray)
+                    .foregroundColor(.white)
+                Text(String(format:"Speed: L: %.2f R: %.2f", viewModel.lastWheelVelocity.vel2.left, viewModel.lastWheelVelocity.vel2.right))
+                    .padding()
+                    .background(.black)
+                    .foregroundColor(.white)
+            }
+        }
+    }
+}
+
+struct LoadingView: View {
+    var body: some View {
+        VStack {
+            ProgressView("Loading…")
+                .progressViewStyle(CircularProgressViewStyle())
+                .padding()
+        }
+    }
+}
+
 
 #Preview {
     FaceView()

@@ -11,7 +11,9 @@ import ARKit
 private let requestTimeInterval = -0.5
 
 class FaceViewModel: ObservableObject {
-    private var isMotionActive = false
+    @Published var isViewLoaded = false
+    @Published var isMotionActive = false
+    @Published var lastWheelVelocity = WheelsVelocity(vel2: Vel2(left: 0, right: 0))
     private var canToggleMotion = true
     private var lastIssuedCommandTime = Date()
 
@@ -19,8 +21,9 @@ class FaceViewModel: ObservableObject {
     private let motionRequester = MotionRequester()
     
     init() {
-        // TODO: cancel this after view is loaded to avoid bugs of it being called after
-        motionRequester.sendStop()
+        if (!isViewLoaded) {
+            motionRequester.sendStop()
+        }
     }
 
     func processFace(from faceAnchor: ARFaceAnchor) {
@@ -44,8 +47,8 @@ class FaceViewModel: ObservableObject {
         if isMotionActive && lastIssuedCommandTime.timeIntervalSinceNow <= requestTimeInterval {
             lastIssuedCommandTime = Date()
             if let vel = motionParser.parseIntoMotion(faceAnchor: faceAnchor) {
+                lastWheelVelocity = vel
 //                motionRequester.sendWheelVelocity(vel: vel)
-                print(vel)
             }
         }
     }
