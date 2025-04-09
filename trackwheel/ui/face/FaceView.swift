@@ -106,16 +106,51 @@ struct OverlayView: View {
         VStack {
             Spacer()
             HStack {
-                Text(viewModel.isMotionActive ? "Moving..." : "Stopped.")
-                    .padding()
+                Spacer()
+
+                if viewModel.isMotionActive {
+                    Button(action: { viewModel.emergencyStop() }) {
+                        Image(systemName: "stop.fill")
+                            .resizable()
+                            .scaledToFit()
+                            .foregroundColor(.white)
+                            .padding(20)
+                            .frame(width: 60, height: 60)
+                            .background(.red)
+                            .clipShape(Circle())
+                            .shadow(radius: 4)
+                    }
+                }
+
+                Image(systemName: "figure.roll.runningpace")
+                    .resizable()
+                    .scaledToFit()
+                    .foregroundColor(.white)
+                    .padding(12)
+                    .frame(width: 60, height: 60)
                     .background(viewModel.isMotionActive ? .green : .gray)
-                    .foregroundColor(.white)
-                Text(String(format:"Speed: L: %.2f R: %.2f", viewModel.lastWheelVelocity.vel2.left, viewModel.lastWheelVelocity.vel2.right))
-                    .padding()
-                    .background(.black)
-                    .foregroundColor(.white)
+                    .clipShape(Circle())
+                    .shadow(radius: 4)
+                
+                HStack {
+                    Image(systemName: "tachometer")
+                        .resizable()
+                        .scaledToFit()
+                        .foregroundColor(.white)
+                        .padding(20)
+                        .frame(width: 60, height: 60)
+    
+                    Text(String(format:"Speed: L: %.2f R: %.2f", viewModel.lastWheelVelocity.vel2.left, viewModel.lastWheelVelocity.vel2.right))
+                        .padding()
+                        .background(.black)
+                        .foregroundColor(.white)
+                }
+                .background(.black)
+                .shadow(radius: 4)
+    
             }
         }
+        .padding()
     }
 }
 

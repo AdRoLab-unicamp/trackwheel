@@ -52,4 +52,9 @@ class FaceViewModel: ObservableObject {
             }
         }
     }
+    
+    func emergencyStop() {
+        print("emergency stop!")
+        motionRequester.sendStop()
+    }
 }
