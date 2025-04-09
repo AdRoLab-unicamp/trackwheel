@@ -20,18 +20,22 @@ private extension Float {
 }
 
 class MotionParser {
+    
+    private var pivotTransform: simd_float3x3? = nil
 
     func isToggleGesture(blendShapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> Bool {
         switch Prefs.controlMode {
         case .mouth: return isMouthToggleGesture(blendShapes: blendShapes)
         case .eyes: return isBlinkToggleGesture(blendShapes: blendShapes)
         case .head: return isMouthToggleGesture(blendShapes: blendShapes)
-        case .custom: return getShapeValueFromPref(pref: Prefs.getMotionGesture(key: Prefs.keyToggle), shapes: blendShapes).isOverThreshold
+        case .custom: return getShapeValueForGesture(gesture: Prefs.getGestureForPref(key: Prefs.keyToggle), shapes: blendShapes).isOverThreshold
         }
     }
     
     func onToggleMotion(faceAnchor: ARFaceAnchor, isActive: Bool) {
-        pivotTransform = isActive ? faceAnchor.currentHeadTransform : nil
+        if Prefs.controlMode == .head {
+            pivotTransform = isActive ? faceAnchor.currentHeadTransform : nil
+        }
     }
     
     func isMouthToggleGesture(blendShapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> Bool {
@@ -42,25 +46,6 @@ class MotionParser {
         let eyeBlinkLeft = blendShapes[.eyeBlinkLeft].floatOrZero > 0.9
         let eyeBlinkRight = (blendShapes[.eyeBlinkRight]?.floatValue ?? 1) < 0.2
         return eyeBlinkLeft && eyeBlinkRight
-    }
-    
-    func getShapeValueFromPref(pref: CustomGesture, shapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> Float {
-        return switch pref {
-        case .none: 0.0
-        case .jawOpen: shapes[.jawOpen].floatOrZero
-        case .mouthLeft: shapes[.mouthLeft].floatOrZero
-        case .mouthRight: shapes[.mouthRight].floatOrZero
-        case .mouthPucker: shapes[.mouthPucker].floatOrZero
-        case .smile: (shapes[.mouthSmileLeft].floatOrZero + shapes[.mouthSmileRight].floatOrZero) / 2
-        case .eyeLookUp: shapes[.eyeLookUpLeft].floatOrZero
-        case .eyeLookDown: shapes[.eyeLookDownLeft].floatOrZero
-        case .eyeLookLeft: shapes[.eyeLookOutLeft].floatOrZero
-        case .eyeLookRight: shapes[.eyeLookOutRight].floatOrZero
-        case .eyeBlinkLeft: shapes[.eyeBlinkLeft].floatOrZero
-        case .eyeBlinkRight: shapes[.eyeBlinkRight].floatOrZero
-        case .browsRaise: (shapes[.browInnerUp].floatOrZero + shapes[.browOuterUpLeft].floatOrZero + shapes[.browOuterUpRight].floatOrZero) / 3
-        case .browsLower: (shapes[.browDownLeft].floatOrZero + shapes[.browDownRight].floatOrZero) / 2
-        }
     }
 
     func parseIntoMotion(faceAnchor: ARFaceAnchor) -> WheelsVelocity? {
@@ -79,8 +64,6 @@ class MotionParser {
                 eyeLookInRight: faceAnchor.blendShapes[.eyeLookInRight].floatOrZero,
                 eyeLookOutLeft: faceAnchor.blendShapes[.eyeLookOutLeft].floatOrZero,
                 eyeLookOutRight: faceAnchor.blendShapes[.eyeLookOutRight].floatOrZero,
-                eyeBlinkLeft: faceAnchor.blendShapes[.eyeBlinkLeft].floatOrZero,
-                eyeBlinkRight: faceAnchor.blendShapes[.eyeBlinkRight].floatOrZero,
                 browDownLeft: faceAnchor.blendShapes[.browDownLeft].floatOrZero,
                 browDownRight: faceAnchor.blendShapes[.browDownRight].floatOrZero,
                 browOuterUpLeft: faceAnchor.blendShapes[.browOuterUpLeft].floatOrZero,
@@ -90,6 +73,25 @@ class MotionParser {
             return parseHeadMotion(faceAnchor: faceAnchor)
         case ControlMode.custom:
             return parseCustomMotion(blendShapes: faceAnchor.blendShapes)
+        }
+    }
+    
+    private func getShapeValueForGesture(gesture: CustomGesture, shapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> Float {
+        return switch gesture {
+        case .none: 0.0
+        case .jawOpen: shapes[.jawOpen].floatOrZero
+        case .mouthLeft: shapes[.mouthLeft].floatOrZero
+        case .mouthRight: shapes[.mouthRight].floatOrZero
+        case .mouthPucker: shapes[.mouthPucker].floatOrZero
+        case .smile: (shapes[.mouthSmileLeft].floatOrZero + shapes[.mouthSmileRight].floatOrZero) / 2
+        case .eyeLookUp: shapes[.eyeLookUpLeft].floatOrZero
+        case .eyeLookDown: shapes[.eyeLookDownLeft].floatOrZero
+        case .eyeLookLeft: shapes[.eyeLookOutLeft].floatOrZero
+        case .eyeLookRight: shapes[.eyeLookOutRight].floatOrZero
+        case .eyeBlinkLeft: shapes[.eyeBlinkLeft].floatOrZero
+        case .eyeBlinkRight: shapes[.eyeBlinkRight].floatOrZero
+        case .browsRaise: (shapes[.browInnerUp].floatOrZero + shapes[.browOuterUpLeft].floatOrZero + shapes[.browOuterUpRight].floatOrZero) / 3
+        case .browsLower: (shapes[.browDownLeft].floatOrZero + shapes[.browDownRight].floatOrZero) / 2
         }
     }
 
@@ -105,38 +107,11 @@ class MotionParser {
         return WheelsVelocity(vel2: Vel2(left: left.normalize, right: right.normalize))
     }
 
-    private func parseMouthMotionOld(
-        mouthPucker: Float,
-        mouthSmileLeft: Float,
-        mouthSmileRight: Float,
-        mouthLeft: Float,
-        mouthRight: Float
-    ) -> WheelsVelocity {
-        let mouthSmile = (mouthSmileLeft + mouthSmileRight) / 2
-        var left: Float = 0, right: Float = 0
-        
-        if (mouthSmile.isOverThreshold) {
-            left = -mouthSmile.normalize
-            right = -mouthSmile.normalize
-        } else if (mouthPucker.isOverThreshold) {
-            let speed = mouthPucker.normalize
-            left = speed
-            right = speed
-        } else {
-            left = mouthLeft.normalize
-            right = mouthRight.normalize
-        }
-
-        return WheelsVelocity(vel2: Vel2(left: left, right: right))
-    }
-
     private func parseEyeMotion(
         eyeLookInLeft: Float,
         eyeLookInRight: Float,
         eyeLookOutLeft: Float,
         eyeLookOutRight: Float,
-        eyeBlinkLeft: Float,
-        eyeBlinkRight: Float,
         browDownLeft: Float,
         browDownRight: Float,
         browOuterUpLeft: Float,
@@ -151,22 +126,20 @@ class MotionParser {
     }
     
     private func parseCustomMotion(blendShapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> WheelsVelocity {
-        let forward = getShapeValueFromPref(pref: Prefs.getMotionGesture(key: Prefs.keyForward), shapes: blendShapes)
+        let forward = getShapeValueForGesture(gesture: Prefs.getGestureForPref(key: Prefs.keyForward), shapes: blendShapes)
         if forward.isOverThreshold { return WheelsVelocity(vel2: Vel2(left: forward.normalize, right: forward.normalize)) }
 
-        let backward = getShapeValueFromPref(pref: Prefs.getMotionGesture(key: Prefs.keyBackward), shapes: blendShapes)
+        let backward = getShapeValueForGesture(gesture: Prefs.getGestureForPref(key: Prefs.keyBackward), shapes: blendShapes)
         if backward.isOverThreshold { return WheelsVelocity(vel2: Vel2(left: -backward.normalize, right: -backward.normalize)) }
 
-        let steerLeft = getShapeValueFromPref(pref: Prefs.getMotionGesture(key: Prefs.keySteerLeft), shapes: blendShapes)
+        let steerLeft = getShapeValueForGesture(gesture: Prefs.getGestureForPref(key: Prefs.keySteerLeft), shapes: blendShapes)
         if steerLeft.isOverThreshold { return WheelsVelocity(vel2: Vel2(left: -steerLeft.normalize, right: steerLeft.normalize)) }
 
-        let steerRight = getShapeValueFromPref(pref: Prefs.getMotionGesture(key: Prefs.keySteerRight), shapes: blendShapes)
+        let steerRight = getShapeValueForGesture(gesture: Prefs.getGestureForPref(key: Prefs.keySteerRight), shapes: blendShapes)
         if steerRight.isOverThreshold { return WheelsVelocity(vel2: Vel2(left: steerRight.normalize, right: -steerRight.normalize)) }
 
         return WheelsVelocity(vel2: Vel2(left: 0, right: 0))
     }
-    
-    var pivotTransform: simd_float3x3? = nil
     
     private func parseHeadMotion(faceAnchor: ARFaceAnchor) -> WheelsVelocity {
         guard pivotTransform != nil else { return WheelsVelocity.zero }

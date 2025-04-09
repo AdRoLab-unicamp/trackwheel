@@ -27,8 +27,8 @@ struct MenuView: View {
     @AppStorage(Prefs.keyToggle)
     private var toggleGesture: String = CustomGesture.none.id
     
-    @State
-    private var maxVelocity = Prefs.maxVelocity
+    @AppStorage(Prefs.keyMaxVelocity)
+    private var maxVelocity: Double = 30
     
     
     var body: some View {
@@ -58,9 +58,6 @@ struct MenuView: View {
             Section("Max Velocity") {
                 HStack {
                     Slider(value: $maxVelocity, in: 1...50, step: 0.5)
-                    .onChange(of: maxVelocity) {
-                        Prefs.maxVelocity = maxVelocity
-                    }
                     Text(String(format:"%.2f", maxVelocity))
                 }
             }
@@ -96,6 +93,17 @@ struct CustomGestureView: View {
                 Picker(self.title, selection: self.binding) {
                     ForEach(CustomGesture.allCases) { gesture in
                         Text(gesture.id).tag(gesture)
+                    }
+                }
+                .onChange(of: binding.wrappedValue) {
+                    print(binding.wrappedValue)
+                    if binding.wrappedValue != CustomGesture.none.id {
+                        let assigned = Prefs.allKeys.filter { key in
+                            Prefs.getGestureForPref(key: key).id == binding.wrappedValue
+                        }
+                        if assigned.count > 1 {
+                            Prefs.saveGestureForKey(key: assigned[1], gesture: CustomGesture.none)
+                        }
                     }
                 }
                 .pickerStyle(.wheel)
