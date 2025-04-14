@@ -42,6 +42,25 @@ class TestViewModel: ObservableObject {
         }.resume()
     }
     
+    func sendWheelVelocity(vel: WheelsVelocity) {
+        print("sending wheel velocity with vel \(vel)")
+        let url = "\(BASE_URL)/motion/vel2"
+        var req = URLRequest(url: URL(string: url)!)
+        req.httpMethod = "POST"
+        req.httpBody = try! JSONEncoder().encode(vel)
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    
+        print("try url: \(url)")
+        
+        URLSession.shared.dataTask(with: req) { data, response, error in
+            if let error = error {
+                print("error: \(error.localizedDescription)")
+            } else if let data = data {
+                print("data: \(data)")
+            }
+        }.resume()
+    }
+    
     struct LinVelocity: Encodable {
         let vel: Float
     }

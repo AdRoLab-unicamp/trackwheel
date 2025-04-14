@@ -2,7 +2,7 @@
 //  Utils.swift
 //  trackwheel
 //
-//  Created by Lucas Monteiro on 30/03/25.
+//  Created by Lucas Monteiro.
 //
 
 import Foundation

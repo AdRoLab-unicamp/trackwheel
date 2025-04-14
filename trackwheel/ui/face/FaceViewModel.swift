@@ -8,14 +8,13 @@
 import Foundation
 import ARKit
 
-private let requestTimeInterval = -0.5
-
 class FaceViewModel: ObservableObject {
     @Published var isViewLoaded = false
     @Published var isMotionActive = false
     @Published var lastWheelVelocity = WheelsVelocity(vel2: Vel2(left: 0, right: 0))
     private var canToggleMotion = true
     private var lastIssuedCommandTime = Date()
+    private let requestTimeInterval = -Prefs.requestInterval
 
     private let motionParser = MotionParser()
     private let motionRequester = MotionRequester()
@@ -40,11 +39,13 @@ class FaceViewModel: ObservableObject {
             canToggleMotion = false
             if (!isMotionActive) {
                 print("stop")
+                lastWheelVelocity = WheelsVelocity.zero
 //                 motionRequester.sendStop()
             }
         }
 
         if isMotionActive && lastIssuedCommandTime.timeIntervalSinceNow <= requestTimeInterval {
+            print("request...")
             lastIssuedCommandTime = Date()
             if let vel = motionParser.parseIntoMotion(faceAnchor: faceAnchor) {
                 lastWheelVelocity = vel
@@ -55,6 +56,8 @@ class FaceViewModel: ObservableObject {
     
     func emergencyStop() {
         print("emergency stop!")
+        isMotionActive = false
+        lastWheelVelocity = WheelsVelocity.zero
         motionRequester.sendStop()
     }
 }

@@ -11,6 +11,12 @@ struct MenuView: View {
     @AppStorage(Prefs.keyControlMode) 
     private var controlMode: String = ControlMode.mouth.id
     
+    @AppStorage(Prefs.keyMaxVelocity)
+    private var maxVelocity: Double = 30
+    
+    @AppStorage(Prefs.keyRequestInterval)
+    private var requestInterval: Double = 30
+    
     // Custom assigments
     @AppStorage(Prefs.keyForward)
     private var forwardGesture: String = CustomGesture.none.id
@@ -26,9 +32,6 @@ struct MenuView: View {
     
     @AppStorage(Prefs.keyToggle)
     private var toggleGesture: String = CustomGesture.none.id
-    
-    @AppStorage(Prefs.keyMaxVelocity)
-    private var maxVelocity: Double = 30
     
     
     var body: some View {
@@ -59,6 +62,13 @@ struct MenuView: View {
                 HStack {
                     Slider(value: $maxVelocity, in: 1...50, step: 0.5)
                     Text(String(format:"%.2f", maxVelocity))
+                }
+            }
+            
+            Section("Request Interval (seconds)") {
+                HStack {
+                    Slider(value: $requestInterval, in: 0.1...5, step: 0.1)
+                    Text(String(format:"%.2f", requestInterval))
                 }
             }
 

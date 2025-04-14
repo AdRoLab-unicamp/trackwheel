@@ -60,10 +60,8 @@ class MotionParser {
             )
         case ControlMode.eyes:
             return parseEyeMotion(
-                eyeLookInLeft: faceAnchor.blendShapes[.eyeLookInLeft].floatOrZero,
-                eyeLookInRight: faceAnchor.blendShapes[.eyeLookInRight].floatOrZero,
-                eyeLookOutLeft: faceAnchor.blendShapes[.eyeLookOutLeft].floatOrZero,
-                eyeLookOutRight: faceAnchor.blendShapes[.eyeLookOutRight].floatOrZero,
+                leftMat: faceAnchor.leftEyeTransform,
+                rightMat: faceAnchor.rightEyeTransform,
                 browDownLeft: faceAnchor.blendShapes[.browDownLeft].floatOrZero,
                 browDownRight: faceAnchor.blendShapes[.browDownRight].floatOrZero,
                 browOuterUpLeft: faceAnchor.blendShapes[.browOuterUpLeft].floatOrZero,
@@ -122,7 +120,30 @@ class MotionParser {
             forward = (browDownLeft + browDownRight) / 2,
             backward = -((browOuterUpLeft + browOuterUpRight) / 2)
         let vel = forward + backward
-        return WheelsVelocity(vel2: Vel2(left: (left * vel).normalize, right: (right * vel).normalize))
+        return WheelsVelocity(vel2: Vel2(left: (vel - right).normalize, right: (vel - left).normalize))
+    }
+    
+    private func parseEyeMotion(
+        leftMat: simd_float4x4,
+        rightMat: simd_float4x4,
+        browDownLeft: Float,
+        browDownRight: Float,
+        browOuterUpLeft: Float,
+        browOuterUpRight: Float
+    ) -> WheelsVelocity  {
+//        let node = SCNNode()
+//        node.simdTransform = faceAnchor.leftEyeTransform
+//        print(node.simdEulerAngles)
+        
+        let left = atan2(-leftMat[2][0], sqrt(leftMat[2][1] * leftMat[2][1] + leftMat[2][2] * leftMat[2][2])),
+            right = atan2(-rightMat[2][0], sqrt(rightMat[2][1] * rightMat[2][1] + rightMat[2][2] * rightMat[2][2])),
+            forward = (browDownLeft + browDownRight) / 2,
+            backward = -((browOuterUpLeft + browOuterUpRight) / 2),
+            vel = forward + backward
+        
+        print(String(format: "left: %.2f - right: %.2f", left, right))
+        
+        return WheelsVelocity(vel2: Vel2(left: (vel - right).normalize, right: (vel - left).normalize))
     }
     
     private func parseCustomMotion(blendShapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> WheelsVelocity {

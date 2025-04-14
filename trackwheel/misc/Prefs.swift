@@ -13,6 +13,7 @@ struct Prefs {
     // MARK: Keys
     static let keyControlMode = "controlMode"
     static let keyMaxVelocity = "maxVelocity"
+    static let keyRequestInterval = "requestInterval"
     
     // Custom
     static let keyToggle = "keyToggle"
@@ -34,6 +35,11 @@ struct Prefs {
     static var maxVelocity: Float {
         get { return defaults.float(forKey: keyMaxVelocity) }
         set { defaults.set(newValue, forKey: keyMaxVelocity) }
+    }
+
+    static var requestInterval: Double {
+        get { return defaults.double(forKey: keyRequestInterval) }
+        set { defaults.set(newValue, forKey: keyRequestInterval) }
     }
 
     static func getGestureForPref(key: String) -> CustomGesture {

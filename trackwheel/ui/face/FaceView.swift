@@ -15,11 +15,14 @@ struct FaceView : View {
     var body: some View {
         ZStack {
             FaceUIView(viewModel: viewModel).edgesIgnoringSafeArea(/*@START_MENU_TOKEN@*/.all/*@END_MENU_TOKEN@*/)
-            if (viewModel.isViewLoaded) {
+            if viewModel.isViewLoaded {
                 OverlayView(viewModel: viewModel)
             } else {
                 LoadingView()
             }
+        }
+        .onDisappear {
+            viewModel.emergencyStop()
         }
     }
 }
@@ -56,6 +59,9 @@ struct FaceUIView: UIViewRepresentable {
         let viewModel: FaceViewModel
         let controlMode = Prefs.controlMode
 
+        lazy var rightEyeNode = SCNReferenceNode(named: "eyeGizmo")
+        lazy var leftEyeNode = SCNReferenceNode(named: "eyeGizmo")
+
         init(viewModel: FaceViewModel) {
             self.viewModel = viewModel
         }
@@ -65,11 +71,14 @@ struct FaceUIView: UIViewRepresentable {
             
             let geometry = ARSCNFaceGeometry(device: device)
             geometry?.firstMaterial?.fillMode = .lines
+            geometry?.firstMaterial?.transparency = 0.5
             
             let node = SCNNode(geometry: geometry)
             
             if controlMode == .head {
                 addHeadAxis(node: node)
+            } else if controlMode == .eyes {
+                addEyesAxis(node: node, anchor: anchor)
             }
             
             return node
@@ -80,6 +89,9 @@ struct FaceUIView: UIViewRepresentable {
                   let faceMesh = node.geometry as? ARSCNFaceGeometry else { return }
 
             faceMesh.update(from: faceAnchor.geometry)
+            rightEyeNode.simdTransform = faceAnchor.rightEyeTransform
+            leftEyeNode.simdTransform = faceAnchor.leftEyeTransform
+            
             DispatchQueue.main.async {
                 self.viewModel.processFace(from: faceAnchor)
             }
@@ -92,9 +104,16 @@ struct FaceUIView: UIViewRepresentable {
         }
         
         private func addHeadAxis(node: SCNNode) {
-            let headNode = SCNReferenceNode(named: "headPointer")
-            headNode.simdPivot = float4x4(diagonal: [3, 3, 3, 1])
+            let headNode = SCNReferenceNode(named: "coordinateOrigin")
+//            headNode.simdPivot = float4x4(diagonal: [3, 3, 3, 1])
             node.addChildNode(headNode)
+        }
+        
+        private func addEyesAxis(node: SCNNode, anchor: ARAnchor) {
+            rightEyeNode.simdPivot = float4x4(diagonal: [3, 3, 3, 1])
+            leftEyeNode.simdPivot = float4x4(diagonal: [3, 3, 3, 1])
+            node.addChildNode(leftEyeNode)
+            node.addChildNode(rightEyeNode)
         }
     }
 }
@@ -105,52 +124,117 @@ struct OverlayView: View {
     var body: some View {
         VStack {
             Spacer()
+            JoystickIndicatorView(wheelVelocity: viewModel.lastWheelVelocity)
             HStack {
                 Spacer()
+                VelocityIndicatorView(
+                    isMotionActive: viewModel.isMotionActive, 
+                    wheelVel: viewModel.lastWheelVelocity,
+                    stopAction: { viewModel.emergencyStop() }
+                )
+                Spacer()
+            }
+            .padding()
+        }
+        .padding()
+    }
+}
 
-                if viewModel.isMotionActive {
-                    Button(action: { viewModel.emergencyStop() }) {
-                        Image(systemName: "stop.fill")
-                            .resizable()
-                            .scaledToFit()
-                            .foregroundColor(.white)
-                            .padding(20)
-                            .frame(width: 60, height: 60)
-                            .background(.red)
-                            .clipShape(Circle())
-                            .shadow(radius: 4)
-                    }
-                }
+struct VelocityIndicatorView: View {
+    var isMotionActive: Bool = false
+    var wheelVel: WheelsVelocity = WheelsVelocity.zero
+    var stopAction: () -> Void
+    
+    var body: some View {
+        HStack {
+            Image(systemName: "figure.roll.runningpace")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 40)
+                .foregroundColor(isMotionActive ? .green : .white)
+            
+            Spacer()
 
-                Image(systemName: "figure.roll.runningpace")
+            Text(String(format: "%.1f", wheelVel.vel2.left))
+                .foregroundColor(.white)
+            
+            Divider()
+                .frame(height: 20)
+                .background(.white)
+
+            Text(String(format: "%.1f", wheelVel.vel2.right))
+                .foregroundColor(.white)
+            
+            Spacer()
+            
+            
+            Button(action: stopAction) {
+                Image(systemName: "stop.circle.fill")
                     .resizable()
                     .scaledToFit()
-                    .foregroundColor(.white)
-                    .padding(12)
-                    .frame(width: 60, height: 60)
-                    .background(viewModel.isMotionActive ? .green : .gray)
-                    .clipShape(Circle())
-                    .shadow(radius: 4)
-                
-                HStack {
-                    Image(systemName: "tachometer")
-                        .resizable()
-                        .scaledToFit()
-                        .foregroundColor(.white)
-                        .padding(20)
-                        .frame(width: 60, height: 60)
-    
-                    Text(String(format:"Speed: L: %.2f R: %.2f", viewModel.lastWheelVelocity.vel2.left, viewModel.lastWheelVelocity.vel2.right))
-                        .padding()
-                        .background(.black)
-                        .foregroundColor(.white)
-                }
-                .background(.black)
-                .shadow(radius: 4)
-    
+                    .frame(width: 45)
+                    .foregroundColor(isMotionActive ? .red : .white)
             }
         }
         .padding()
+        .frame(width: 250, height: 70)
+        .background(.black)
+        .clipShape(Capsule())
+        .shadow(radius: 3)
+        .opacity(isMotionActive ? 1 : 0.6)
+        .transition(.opacity)
+        .animation(.smooth(duration: 0.15), value: isMotionActive)
+    }
+}
+
+struct JoystickIndicatorView: View {
+    var wheelVelocity: WheelsVelocity = WheelsVelocity.zero
+
+    var body: some View {
+        let direction = getDirectionFromVel()
+        VStack {
+            Image(systemName: "arrowtriangle.up.circle.fill")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 40)
+                .foregroundColor(.white)
+                .opacity(direction == .up ? 1: 0.6)
+            HStack {
+                Image(systemName: "arrowtriangle.backward.circle.fill")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 40)
+                    .foregroundColor(.white)
+                    .opacity(direction == .left ? 1 : 0.6)
+                Image(systemName: "arrowtriangle.down.circle.fill")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 40)
+                    .foregroundColor(.white)
+                    .opacity(direction == .down ? 1 : 0.6)
+                Image(systemName: "arrowtriangle.right.circle.fill")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 40)
+                    .foregroundColor(.white)
+                    .opacity(direction == .right ? 1 : 0.6)
+            }
+        }
+        .opacity(0.6)
+    }
+    
+    enum UIDirection {
+        case idle
+        case left
+        case right
+        case up
+        case down
+    }
+    
+    func getDirectionFromVel() -> UIDirection {
+        let vel = wheelVelocity.vel2
+        let diffSides = abs(vel.left - vel.right)
+        return .idle
     }
 }
 
