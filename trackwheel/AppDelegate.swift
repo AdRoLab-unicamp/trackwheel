@@ -8,10 +8,12 @@
 import UIKit
 import ARKit
 import SwiftUI
+import SystemConfiguration.CaptiveNetwork
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
+    let ssid = (CNCopySupportedInterfaces() as? [String])?.compactMap { interface in (CNCopyCurrentNetworkInfo(interface as CFString) as? [String: Any])?[kCNNetworkInfoKeySSID as String] as? String }.first
     
     @ViewBuilder
     var contentView: some View {
@@ -30,6 +32,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         window.rootViewController = UIHostingController(rootView: contentView)
         self.window = window
         window.makeKeyAndVisible()
+        print("network: \(ssid)")
         return true
     }
 

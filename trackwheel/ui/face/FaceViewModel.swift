@@ -40,7 +40,7 @@ class FaceViewModel: ObservableObject {
             if (!isMotionActive) {
                 print("stop")
                 lastWheelVelocity = WheelsVelocity.zero
-//                 motionRequester.sendStop()
+                 motionRequester.sendStop()
             }
         }
 
@@ -49,7 +49,7 @@ class FaceViewModel: ObservableObject {
             lastIssuedCommandTime = Date()
             if let vel = motionParser.parseIntoMotion(faceAnchor: faceAnchor) {
                 lastWheelVelocity = vel
-//                motionRequester.sendWheelVelocity(vel: vel)
+                motionRequester.sendWheelVelocity(vel: vel)
             }
         }
     }

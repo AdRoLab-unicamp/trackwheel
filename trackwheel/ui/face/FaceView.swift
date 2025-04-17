@@ -124,7 +124,7 @@ struct OverlayView: View {
     var body: some View {
         VStack {
             Spacer()
-            JoystickIndicatorView(wheelVelocity: viewModel.lastWheelVelocity)
+//            JoystickIndicatorView(wheelVelocity: viewModel.lastWheelVelocity)
             HStack {
                 Spacer()
                 VelocityIndicatorView(
