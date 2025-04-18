@@ -40,15 +40,16 @@ class FaceViewModel: ObservableObject {
             if (!isMotionActive) {
                 print("stop")
                 lastWheelVelocity = WheelsVelocity.zero
-                 motionRequester.sendStop()
+                motionRequester.sendStop()
             }
         }
 
-        if isMotionActive && lastIssuedCommandTime.timeIntervalSinceNow <= requestTimeInterval {
-            print("request...")
-            lastIssuedCommandTime = Date()
-            if let vel = motionParser.parseIntoMotion(faceAnchor: faceAnchor) {
-                lastWheelVelocity = vel
+        if isMotionActive {
+            let vel = motionParser.parseIntoMotion(faceAnchor: faceAnchor)
+            lastWheelVelocity = vel
+            if lastIssuedCommandTime.timeIntervalSinceNow <= requestTimeInterval {
+                print("request...")
+                lastIssuedCommandTime = Date()
                 motionRequester.sendWheelVelocity(vel: vel)
             }
         }

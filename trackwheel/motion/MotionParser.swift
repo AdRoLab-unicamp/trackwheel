@@ -48,7 +48,7 @@ class MotionParser {
         return eyeBlinkLeft && eyeBlinkRight
     }
 
-    func parseIntoMotion(faceAnchor: ARFaceAnchor) -> WheelsVelocity? {
+    func parseIntoMotion(faceAnchor: ARFaceAnchor) -> WheelsVelocity {
         switch Prefs.controlMode {
         case ControlMode.mouth:
             return parseMouthMotion(
@@ -146,22 +146,6 @@ class MotionParser {
         return WheelsVelocity(vel2: Vel2(left: (vel - right).normalize, right: (vel - left).normalize))
     }
     
-    private func parseCustomMotion(blendShapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> WheelsVelocity {
-        let forward = getShapeValueForGesture(gesture: Prefs.getGestureForPref(key: Prefs.keyForward), shapes: blendShapes)
-        if forward.isOverThreshold { return WheelsVelocity(vel2: Vel2(left: forward.normalize, right: forward.normalize)) }
-
-        let backward = getShapeValueForGesture(gesture: Prefs.getGestureForPref(key: Prefs.keyBackward), shapes: blendShapes)
-        if backward.isOverThreshold { return WheelsVelocity(vel2: Vel2(left: -backward.normalize, right: -backward.normalize)) }
-
-        let steerLeft = getShapeValueForGesture(gesture: Prefs.getGestureForPref(key: Prefs.keySteerLeft), shapes: blendShapes)
-        if steerLeft.isOverThreshold { return WheelsVelocity(vel2: Vel2(left: -steerLeft.normalize, right: steerLeft.normalize)) }
-
-        let steerRight = getShapeValueForGesture(gesture: Prefs.getGestureForPref(key: Prefs.keySteerRight), shapes: blendShapes)
-        if steerRight.isOverThreshold { return WheelsVelocity(vel2: Vel2(left: steerRight.normalize, right: -steerRight.normalize)) }
-
-        return WheelsVelocity(vel2: Vel2(left: 0, right: 0))
-    }
-    
     private func parseHeadMotion(faceAnchor: ARFaceAnchor) -> WheelsVelocity {
         guard pivotTransform != nil else { return WheelsVelocity.zero }
 
@@ -182,5 +166,21 @@ class MotionParser {
 //        print(String(format: "yaw: %.2f - pitch: %.2f | left: %.2f - right: %.2f", yaw, pitch, left, right))
         
         return WheelsVelocity(vel2: Vel2(left: left.normalize, right: right.normalize))
+    }
+    
+    private func parseCustomMotion(blendShapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> WheelsVelocity {
+        let forward = getShapeValueForGesture(gesture: Prefs.getGestureForPref(key: Prefs.keyForward), shapes: blendShapes)
+        if forward.isOverThreshold { return WheelsVelocity(vel2: Vel2(left: forward.normalize, right: forward.normalize)) }
+
+        let backward = getShapeValueForGesture(gesture: Prefs.getGestureForPref(key: Prefs.keyBackward), shapes: blendShapes)
+        if backward.isOverThreshold { return WheelsVelocity(vel2: Vel2(left: -backward.normalize, right: -backward.normalize)) }
+
+        let steerLeft = getShapeValueForGesture(gesture: Prefs.getGestureForPref(key: Prefs.keySteerLeft), shapes: blendShapes)
+        if steerLeft.isOverThreshold { return WheelsVelocity(vel2: Vel2(left: -steerLeft.normalize, right: steerLeft.normalize)) }
+
+        let steerRight = getShapeValueForGesture(gesture: Prefs.getGestureForPref(key: Prefs.keySteerRight), shapes: blendShapes)
+        if steerRight.isOverThreshold { return WheelsVelocity(vel2: Vel2(left: steerRight.normalize, right: -steerRight.normalize)) }
+
+        return WheelsVelocity(vel2: Vel2(left: 0, right: 0))
     }
 }
