@@ -42,6 +42,8 @@ class FaceViewModel: ObservableObject {
                 lastWheelVelocity = WheelsVelocity.zero
                 motionRequester.sendStop()
             }
+            playSoundFeeback(active: isMotionActive)
+//            playSounds()
         }
 
         if isMotionActive {
@@ -52,6 +54,12 @@ class FaceViewModel: ObservableObject {
                 lastIssuedCommandTime = Date()
                 motionRequester.sendWheelVelocity(vel: vel)
             }
+        }
+    }
+    
+    func playSoundFeeback(active: Bool) {
+        DispatchQueue.main.async {
+            AudioServicesPlaySystemSound(active ? 1115 : 1116)
         }
     }
     

@@ -60,8 +60,10 @@ class MotionParser {
             )
         case ControlMode.eyes:
             return parseEyeMotion(
-                leftMat: faceAnchor.leftEyeTransform,
-                rightMat: faceAnchor.rightEyeTransform,
+                eyeLookInLeft: faceAnchor.blendShapes[.eyeLookInLeft].floatOrZero,
+                eyeLookInRight: faceAnchor.blendShapes[.eyeLookInRight].floatOrZero,
+                eyeLookOutLeft: faceAnchor.blendShapes[.eyeLookOutLeft].floatOrZero,
+                eyeLookOutRight: faceAnchor.blendShapes[.eyeLookOutRight].floatOrZero,
                 browDownLeft: faceAnchor.blendShapes[.browDownLeft].floatOrZero,
                 browDownRight: faceAnchor.blendShapes[.browDownRight].floatOrZero,
                 browOuterUpLeft: faceAnchor.blendShapes[.browOuterUpLeft].floatOrZero,
@@ -115,35 +117,24 @@ class MotionParser {
         browOuterUpLeft: Float,
         browOuterUpRight: Float
     ) -> WheelsVelocity {
-        let left = (eyeLookOutLeft + eyeLookInRight) / 2,
-            right = (eyeLookOutRight + eyeLookInLeft) / 2,
-            forward = (browDownLeft + browDownRight) / 2,
-            backward = -((browOuterUpLeft + browOuterUpRight) / 2)
-        let vel = forward + backward
-        return WheelsVelocity(vel2: Vel2(left: (vel - right).normalize, right: (vel - left).normalize))
-    }
-    
-    private func parseEyeMotion(
-        leftMat: simd_float4x4,
-        rightMat: simd_float4x4,
-        browDownLeft: Float,
-        browDownRight: Float,
-        browOuterUpLeft: Float,
-        browOuterUpRight: Float
-    ) -> WheelsVelocity  {
-//        let node = SCNNode()
-//        node.simdTransform = faceAnchor.leftEyeTransform
-//        print(node.simdEulerAngles)
-        
-        let left = atan2(-leftMat[2][0], sqrt(leftMat[2][1] * leftMat[2][1] + leftMat[2][2] * leftMat[2][2])),
-            right = atan2(-rightMat[2][0], sqrt(rightMat[2][1] * rightMat[2][1] + rightMat[2][2] * rightMat[2][2])),
-            forward = (browDownLeft + browDownRight) / 2,
+        var left = (eyeLookOutLeft + eyeLookInRight) / 2,
+            right = (eyeLookOutRight + eyeLookInLeft) / 2
+            
+        let forward = (browDownLeft + browDownRight) / 2,
             backward = -((browOuterUpLeft + browOuterUpRight) / 2),
             vel = forward + backward
         
-        print(String(format: "left: %.2f - right: %.2f", left, right))
+        left = left > right ? left : -right
+        right = right > left ? right : -left
         
-        return WheelsVelocity(vel2: Vel2(left: (vel - right).normalize, right: (vel - left).normalize))
+        if abs(vel) > abs(left) && abs(vel) > abs(right) {
+            left = vel
+            right = vel
+        }
+        
+//        print(String(format: "left: %.2f - right: %.2f - vel: %.2f", left, right, vel))
+        
+        return WheelsVelocity(vel2: Vel2(left: left.normalize, right: right.normalize))
     }
     
     private func parseHeadMotion(faceAnchor: ARFaceAnchor) -> WheelsVelocity {
@@ -151,19 +142,20 @@ class MotionParser {
 
         let diffMat = faceAnchor.currentHeadTransform * simd_inverse(pivotTransform!)
 
-        let pitch = atan2(diffMat[2][1], diffMat[2][2])
+        let pitch = atan2(diffMat[2][1], diffMat[2][2]) * 2
         let yaw = atan2(-diffMat[2][0], sqrt(diffMat[2][1] * diffMat[2][1] + diffMat[2][2] * diffMat[2][2]))
-//        let roll = atan2(diffMat[1][0], diffMat[0][0])
+        let roll = atan2(diffMat[1][0], diffMat[0][0])
         
-        var left = -yaw
-        var right = yaw
+        let moreYawThanRoll = abs(yaw) > abs(roll)
+        var left = moreYawThanRoll ? -yaw : roll
+        var right = moreYawThanRoll ? yaw : -roll
         
         if abs(pitch) > abs(left) && abs(pitch) > abs(right) {
             left = pitch
             right = pitch
         }
         
-//        print(String(format: "yaw: %.2f - pitch: %.2f | left: %.2f - right: %.2f", yaw, pitch, left, right))
+//        print(String(format: "yaw: %.2f - pitch: %.2f - roll: %.2f", yaw, pitch, roll))
         
         return WheelsVelocity(vel2: Vel2(left: left.normalize, right: right.normalize))
     }

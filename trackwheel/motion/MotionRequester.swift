@@ -67,7 +67,7 @@ class MotionRequester {
     
     func sendStop() {
         print("sending stop request...")
-        sendHTTPRequest(route: "stop", body: nil)
+//        sendHTTPRequest(route: "stop", body: nil)
 //        sendTestRequest(body: nil)
     }
     
@@ -75,19 +75,19 @@ class MotionRequester {
     
     func sendLinearVel(vel: Float) {
         print("sending linear velocity request...")
-        sendHTTPRequest(route: "vel", body: LinVelocity(vel: vel))
+//        sendHTTPRequest(route: "vel", body: LinVelocity(vel: vel))
     }
     
     func sendRotVel(rotvel: Float) {
         print("sending rotation velocity request...")
-        sendHTTPRequest(route: "rotvel", body: RotVelocity(rotvel: rotvel))
+//        sendHTTPRequest(route: "rotvel", body: RotVelocity(rotvel: rotvel))
     }
     
     // MARK: Per-wheel Velocity
     
     func sendWheelVelocity(vel: WheelsVelocity) {
         print("sending wheel velocity request...")
-        sendHTTPRequest(route: "vel2", body: vel)
+//        sendHTTPRequest(route: "vel2", body: vel)
 //        sendTestRequest(body: vel)
     }
     
