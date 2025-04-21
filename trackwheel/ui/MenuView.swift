@@ -82,7 +82,7 @@ struct MenuView: View {
             
             Section {
                 NavigationLink(destination: MotionTestView()) {
-                    Text("Test wheelchair motion")
+                    Text("Test Wheelchair Motion")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.automatic)
