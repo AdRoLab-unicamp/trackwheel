@@ -35,3 +35,11 @@ enum CustomGesture: String, Identifiable, CaseIterable {
     case browsRaise = "Raise Eyebrows"
     case browsLower = "Lower Eyebrows"
 }
+
+enum HttpMode: String, Identifiable, CaseIterable  {
+    var id: String { self.rawValue }
+
+    case wheelchair = "Wheelchair"
+    case test = "Test"
+    case offline = "Off"
+}

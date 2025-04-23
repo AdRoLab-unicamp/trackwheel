@@ -32,7 +32,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         window.rootViewController = UIHostingController(rootView: contentView)
         self.window = window
         window.makeKeyAndVisible()
-        print("network: \(ssid)")
         return true
     }
 

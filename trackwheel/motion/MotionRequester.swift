@@ -10,11 +10,17 @@ import Foundation
 class MotionRequester {
     static let baseUrl = "http://192.168.0.2:8080/motion"
     private var requestJob: URLSessionDataTask?
-    
+    private let httpMode = Prefs.httpMode
+
+    init() {
+        print("http mode: \(httpMode.id)")
+    }
+
     // MARK: HTTP
     
     private func sendHTTPRequest(route: String, body: Velocity?) {
         DispatchQueue.main.async {
+//            self.requestJob?.cancel()
             let url = "\(MotionRequester.baseUrl)/\(route)"
             var req = URLRequest(url: URL(string: url)!)
             req.httpMethod = "PUT"
@@ -39,7 +45,7 @@ class MotionRequester {
     
     private func sendTestRequest(body: Velocity?) {
         DispatchQueue.main.async {
-            self.requestJob?.cancel()
+//            self.requestJob?.cancel()
             let url = "https://httpbin.org/post"
             var req = URLRequest(url: URL(string: url)!)
             req.httpMethod = "PUT"
@@ -67,28 +73,42 @@ class MotionRequester {
     
     func sendStop() {
         print("sending stop request...")
-//        sendHTTPRequest(route: "stop", body: nil)
-//        sendTestRequest(body: nil)
+        switch httpMode {
+        case .offline: return
+        case .wheelchair: sendHTTPRequest(route: "stop", body: nil)
+        case .test: sendTestRequest(body: nil)
+        }
     }
     
     // MARK: Linear Velocity
     
     func sendLinearVel(vel: Float) {
         print("sending linear velocity request...")
-//        sendHTTPRequest(route: "vel", body: LinVelocity(vel: vel))
+        switch httpMode {
+        case .offline: return
+        case .wheelchair: sendHTTPRequest(route: "vel", body: LinVelocity(vel: vel))
+        case .test: sendTestRequest(body: nil)
+        }
     }
     
     func sendRotVel(rotvel: Float) {
         print("sending rotation velocity request...")
-//        sendHTTPRequest(route: "rotvel", body: RotVelocity(rotvel: rotvel))
+        switch httpMode {
+        case .offline: return
+        case .wheelchair: sendHTTPRequest(route: "rotvel", body: RotVelocity(rotvel: rotvel))
+        case .test: sendTestRequest(body: nil)
+        }
     }
     
     // MARK: Per-wheel Velocity
     
     func sendWheelVelocity(vel: WheelsVelocity) {
         print("sending wheel velocity request...")
-//        sendHTTPRequest(route: "vel2", body: vel)
-//        sendTestRequest(body: vel)
+        switch httpMode {
+        case .offline: return
+        case .wheelchair: sendHTTPRequest(route: "vel2", body: vel)
+        case .test: sendTestRequest(body: vel)
+        }
     }
     
 }

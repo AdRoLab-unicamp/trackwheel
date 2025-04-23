@@ -14,6 +14,7 @@ struct Prefs {
     static let keyControlMode = "controlMode"
     static let keyMaxVelocity = "maxVelocity"
     static let keyRequestInterval = "requestInterval"
+    static let keyHttpMode = "httpMode"
     
     // Custom
     static let keyToggle = "keyToggle"
@@ -40,6 +41,14 @@ struct Prefs {
     static var requestInterval: Double {
         get { return defaults.double(forKey: keyRequestInterval) }
         set { defaults.set(newValue, forKey: keyRequestInterval) }
+    }
+
+    static var httpMode: HttpMode {
+        get {
+            guard let rawValue = defaults.string(forKey: keyHttpMode) else { return .wheelchair }
+            return HttpMode(rawValue: rawValue) ?? .wheelchair
+        }
+        set { defaults.set(newValue.rawValue, forKey: keyHttpMode) }
     }
 
     static func getGestureForPref(key: String) -> CustomGesture {

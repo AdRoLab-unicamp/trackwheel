@@ -10,13 +10,16 @@ import SwiftUI
 struct MenuView: View {
     @AppStorage(Prefs.keyControlMode) 
     private var controlMode: String = ControlMode.mouth.id
-    
+
     @AppStorage(Prefs.keyMaxVelocity)
     private var maxVelocity: Double = 30
-    
+
     @AppStorage(Prefs.keyRequestInterval)
     private var requestInterval: Double = 30
-    
+
+    @AppStorage(Prefs.keyHttpMode)
+    private var httpMode: String = HttpMode.wheelchair.id
+
     // Custom assigments
     @AppStorage(Prefs.keyForward)
     private var forwardGesture: String = CustomGesture.none.id
@@ -32,8 +35,7 @@ struct MenuView: View {
     
     @AppStorage(Prefs.keyToggle)
     private var toggleGesture: String = CustomGesture.none.id
-    
-    
+
     var body: some View {
         Label("Trackwheel", systemImage: "wheelchair")
             .font(/*@START_MENU_TOKEN@*/.title/*@END_MENU_TOKEN@*/.bold())
@@ -70,6 +72,15 @@ struct MenuView: View {
                     Slider(value: $requestInterval, in: 0.1...5, step: 0.1)
                     Text(String(format:"%.2f", requestInterval))
                 }
+            }
+
+            Section("HTTP Mode") {
+                Picker("", selection: $httpMode) {
+                    ForEach(HttpMode.allCases) { mode in
+                        Text(mode.id).tag(mode)
+                    }
+                }
+                .pickerStyle(.segmented)
             }
 
             Section {
