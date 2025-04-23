@@ -60,8 +60,8 @@ struct MenuView: View {
             
             Section("Max Velocity") {
                 HStack {
-                    Slider(value: $maxVelocity, in: 1...50, step: 0.5)
-                    Text(String(format:"%.2f", maxVelocity))
+                    Slider(value: $maxVelocity, in: 1...50, step: 1)
+                    Text(String(maxVelocity))
                 }
             }
             

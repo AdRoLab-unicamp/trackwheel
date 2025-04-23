@@ -43,7 +43,6 @@ class FaceViewModel: ObservableObject {
                 motionRequester.sendStop()
             }
             playSoundFeeback(active: isMotionActive)
-//            playSounds()
         }
 
         if isMotionActive {

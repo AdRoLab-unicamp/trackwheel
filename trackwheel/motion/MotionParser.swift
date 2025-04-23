@@ -15,6 +15,7 @@ private var maxWheelVelocity: Float { Prefs.maxVelocity }
 
 private extension Float {
     var isOverThreshold: Bool { self >= motionThreshold }
+    var isUnderThreshold: Bool { self < detectionThreshold }
     var normalize: Float { ((abs(self) < detectionThreshold ? 0 : self) * maxWheelVelocity).clamp(to: -maxWheelVelocity...maxWheelVelocity) }
     func clamp(to range: ClosedRange<Float>) -> Float { return max(range.lowerBound, min(self, range.upperBound)) }
 }
@@ -39,12 +40,12 @@ class MotionParser {
     }
     
     func isMouthToggleGesture(blendShapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> Bool {
-        return blendShapes[.jawOpen]?.floatValue.isOverThreshold ?? false
+        return blendShapes[.jawOpen].floatOrZero.isOverThreshold
     }
 
     func isBlinkToggleGesture(blendShapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> Bool {
-        let eyeBlinkLeft = blendShapes[.eyeBlinkLeft].floatOrZero > 0.9
-        let eyeBlinkRight = (blendShapes[.eyeBlinkRight]?.floatValue ?? 1) < 0.2
+        let eyeBlinkLeft = blendShapes[.eyeBlinkLeft].floatOrZero.isOverThreshold
+        let eyeBlinkRight = blendShapes[.eyeBlinkRight].floatOrZero.isUnderThreshold
         return eyeBlinkLeft && eyeBlinkRight
     }
 
@@ -80,8 +81,8 @@ class MotionParser {
         return switch gesture {
         case .none: 0.0
         case .jawOpen: shapes[.jawOpen].floatOrZero
-        case .mouthLeft: shapes[.mouthLeft].floatOrZero
-        case .mouthRight: shapes[.mouthRight].floatOrZero
+        case .mouthLeft: shapes[.mouthRight].floatOrZero
+        case .mouthRight: shapes[.mouthLeft].floatOrZero
         case .mouthPucker: shapes[.mouthPucker].floatOrZero
         case .smile: (shapes[.mouthSmileLeft].floatOrZero + shapes[.mouthSmileRight].floatOrZero) / 2
         case .eyeLookUp: shapes[.eyeLookUpLeft].floatOrZero
@@ -102,9 +103,13 @@ class MotionParser {
         mouthLeft: Float,
         mouthRight: Float
     ) -> WheelsVelocity {
-        let left = -mouthSmileLeft + mouthLeft + mouthPucker
-        let right = -mouthSmileRight + mouthRight + mouthPucker
-        return WheelsVelocity(vel2: Vel2(left: left.normalize, right: right.normalize))
+        let smile = (mouthSmileLeft + mouthSmileRight) / 2,
+            left = mouthLeft - mouthRight,
+            right = mouthRight - mouthLeft,
+            velLeft = smile > mouthPucker ? -smile : mouthPucker > abs(left) ? mouthPucker : left,
+            velRight = smile > mouthPucker ? -smile : mouthPucker > abs(right) ? mouthPucker : right
+
+        return WheelsVelocity(vel2: Vel2(left: velLeft.normalize, right: velRight.normalize))
     }
 
     private func parseEyeMotion(
@@ -132,8 +137,6 @@ class MotionParser {
             right = vel
         }
         
-//        print(String(format: "left: %.2f - right: %.2f - vel: %.2f", left, right, vel))
-        
         return WheelsVelocity(vel2: Vel2(left: left.normalize, right: right.normalize))
     }
     
@@ -143,7 +146,7 @@ class MotionParser {
         let diffMat = faceAnchor.currentHeadTransform * simd_inverse(pivotTransform!)
 
         let pitch = atan2(diffMat[2][1], diffMat[2][2]) * 2
-        let yaw = atan2(-diffMat[2][0], sqrt(diffMat[2][1] * diffMat[2][1] + diffMat[2][2] * diffMat[2][2]))
+        let yaw = atan2(-diffMat[2][0], sqrt(diffMat[2][1] * diffMat[2][1] + diffMat[2][2] * diffMat[2][2])) * 2
         let roll = atan2(diffMat[1][0], diffMat[0][0])
         
         let moreYawThanRoll = abs(yaw) > abs(roll)
@@ -155,23 +158,27 @@ class MotionParser {
             right = pitch
         }
         
-//        print(String(format: "yaw: %.2f - pitch: %.2f - roll: %.2f", yaw, pitch, roll))
-        
         return WheelsVelocity(vel2: Vel2(left: left.normalize, right: right.normalize))
     }
     
     private func parseCustomMotion(blendShapes: [ARFaceAnchor.BlendShapeLocation : NSNumber]) -> WheelsVelocity {
         let forward = getShapeValueForGesture(gesture: Prefs.getGestureForPref(key: Prefs.keyForward), shapes: blendShapes)
-        if forward.isOverThreshold { return WheelsVelocity(vel2: Vel2(left: forward.normalize, right: forward.normalize)) }
-
         let backward = getShapeValueForGesture(gesture: Prefs.getGestureForPref(key: Prefs.keyBackward), shapes: blendShapes)
-        if backward.isOverThreshold { return WheelsVelocity(vel2: Vel2(left: -backward.normalize, right: -backward.normalize)) }
-
         let steerLeft = getShapeValueForGesture(gesture: Prefs.getGestureForPref(key: Prefs.keySteerLeft), shapes: blendShapes)
-        if steerLeft.isOverThreshold { return WheelsVelocity(vel2: Vel2(left: -steerLeft.normalize, right: steerLeft.normalize)) }
-
         let steerRight = getShapeValueForGesture(gesture: Prefs.getGestureForPref(key: Prefs.keySteerRight), shapes: blendShapes)
-        if steerRight.isOverThreshold { return WheelsVelocity(vel2: Vel2(left: steerRight.normalize, right: -steerRight.normalize)) }
+        
+        if forward >= backward && forward >= steerLeft && forward >= steerRight {
+            return WheelsVelocity(vel2: Vel2(left: forward.normalize, right: forward.normalize))
+        }
+        if backward >= forward && backward >= steerLeft && backward >= steerRight {
+            return WheelsVelocity(vel2: Vel2(left: -backward.normalize, right: -backward.normalize))
+        }
+        if steerLeft >= forward && steerLeft >= backward && steerLeft >= steerRight {
+            return WheelsVelocity(vel2: Vel2(left: -steerLeft.normalize, right: steerLeft.normalize))
+        }
+        if steerRight >= forward && steerRight >= backward && steerRight >= steerLeft {
+            return WheelsVelocity(vel2: Vel2(left: steerRight.normalize, right: -steerRight.normalize))
+        }
 
         return WheelsVelocity(vel2: Vel2(left: 0, right: 0))
     }

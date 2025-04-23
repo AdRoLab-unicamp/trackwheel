@@ -124,7 +124,10 @@ struct OverlayView: View {
     var body: some View {
         VStack {
             Spacer()
-//            JoystickIndicatorView(wheelVelocity: viewModel.lastWheelVelocity)
+            JoystickIndicatorView(
+                isMotionActive: viewModel.isMotionActive,
+                wheelVelocity: viewModel.lastWheelVelocity
+            )
             HStack {
                 Spacer()
                 VelocityIndicatorView(
@@ -152,22 +155,21 @@ struct VelocityIndicatorView: View {
                 .scaledToFit()
                 .frame(width: 40)
                 .foregroundColor(isMotionActive ? .green : .white)
-            
+
             Spacer()
 
             Text(String(format: "%.1f", wheelVel.vel2.left))
                 .foregroundColor(.white)
-            
+
             Divider()
                 .frame(height: 20)
                 .background(.white)
 
             Text(String(format: "%.1f", wheelVel.vel2.right))
                 .foregroundColor(.white)
-            
+
             Spacer()
-            
-            
+
             Button(action: stopAction) {
                 Image(systemName: "stop.circle.fill")
                     .resizable()
@@ -188,39 +190,43 @@ struct VelocityIndicatorView: View {
 }
 
 struct JoystickIndicatorView: View {
+    var isMotionActive: Bool = false
     var wheelVelocity: WheelsVelocity = WheelsVelocity.zero
 
     var body: some View {
         let direction = getDirectionFromVel()
-        VStack {
-            Image(systemName: "arrowtriangle.up.circle.fill")
+        
+        HStack {
+            Image(systemName: "arrowtriangle.backward.circle.fill")
                 .resizable()
                 .scaledToFit()
                 .frame(width: 40)
                 .foregroundColor(.white)
-                .opacity(direction == .up ? 1: 0.6)
-            HStack {
-                Image(systemName: "arrowtriangle.backward.circle.fill")
+                .opacity(direction == .left ? 1 : 0.5)
+            
+            VStack {
+                Image(systemName: "arrowtriangle.up.circle.fill")
                     .resizable()
                     .scaledToFit()
                     .frame(width: 40)
                     .foregroundColor(.white)
-                    .opacity(direction == .left ? 1 : 0.6)
+                    .opacity(direction == .up ? 1: 0.5)
                 Image(systemName: "arrowtriangle.down.circle.fill")
                     .resizable()
                     .scaledToFit()
                     .frame(width: 40)
                     .foregroundColor(.white)
-                    .opacity(direction == .down ? 1 : 0.6)
-                Image(systemName: "arrowtriangle.right.circle.fill")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 40)
-                    .foregroundColor(.white)
-                    .opacity(direction == .right ? 1 : 0.6)
+                    .opacity(direction == .down ? 1 : 0.5)
             }
+
+            Image(systemName: "arrowtriangle.right.circle.fill")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 40)
+                .foregroundColor(.white)
+                .opacity(direction == .right ? 1 : 0.5)
         }
-        .opacity(0.6)
+        .opacity(isMotionActive ? 0.8 : 0.5)
     }
     
     enum UIDirection {
@@ -233,7 +239,10 @@ struct JoystickIndicatorView: View {
     
     func getDirectionFromVel() -> UIDirection {
         let vel = wheelVelocity.vel2
-        let diffSides = abs(vel.left - vel.right)
+        if vel.left < 0 && vel.right > 0 { return .left }
+        if vel.right < 0 && vel.left > 0 { return .right }
+        if vel.right > 0 && vel.left > 0 { return .up }
+        if vel.right < 0 && vel.left < 0 { return .down }
         return .idle
     }
 }
