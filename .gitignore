@@ -102,7 +102,6 @@ iOSInjectionProject/
 **/xcshareddata/WorkspaceSettings.xcsettings
 
 *.xcuserstate
-**/project.pbxproj
 */.DS_Store
 *.DS_Store
 
