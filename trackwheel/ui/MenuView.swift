@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Combine
 
 struct MenuView: View {
     @AppStorage(Prefs.keyControlMode) 
@@ -36,14 +37,37 @@ struct MenuView: View {
     @AppStorage(Prefs.keyToggle)
     private var toggleGesture: String = CustomGesture.none.id
 
+    @State private var isConnectedToWheelchair: Bool = false
+    @State private var timerCancellable: Cancellable? = nil
+    let timer = Timer.publish(every: 1, on: .main, in: .common)
+
     var body: some View {
         Label("Trackwheel", systemImage: "wheelchair")
             .font(/*@START_MENU_TOKEN@*/.title/*@END_MENU_TOKEN@*/.bold())
             .padding()
         
         Form {
-            Section("Prefs") {
-                Picker("Mode:", selection: $controlMode) {
+            Section("Wheelchair Connection") {
+                HStack {
+                    Text("Status:")
+                    Spacer()
+                    Text(isConnectedToWheelchair ? "Connected" : "Not connected")
+                        .opacity(0.7)
+                        .foregroundColor(isConnectedToWheelchair ? .green : .red)
+                }
+                .onAppear {
+                    timerCancellable = timer.autoconnect().sink { _ in
+                        checkWheelchairConnected { isConnectedToWheelchair = $0 }
+                    }
+                }
+                .onDisappear {
+                    timerCancellable?.cancel()
+                    timerCancellable = nil
+                }
+            }
+
+            Section("Preferences") {
+                Picker("Control Mode:", selection: $controlMode) {
                     ForEach(ControlMode.allCases) { mode in
                         Text(mode.id).tag(mode)
                     }
@@ -102,6 +126,7 @@ struct MenuView: View {
         }
     }
 }
+
 
 struct CustomGestureView: View {
     let title: String

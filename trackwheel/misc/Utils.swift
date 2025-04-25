@@ -35,3 +35,14 @@ extension ARFaceAnchor {
         )
     }
 }
+
+func checkWheelchairConnected(callback: @escaping (Bool) -> Void) {
+//    let req = Bool.random() ? URLRequest(url: URL(string: "http://192.168.0.2:8080/")!) : URLRequest(url: URL(string: "https://mock.httpstatus.io/200")!)
+    let req = URLRequest(url: URL(string: "http://192.168.0.2:8080/")!)
+    URLSession.shared.dataTask(with: req) { data, res, error in
+        callback((res as? HTTPURLResponse)?.statusCode == 200)
+        if let error = error {
+            print("wheelchair connection error: \(error.localizedDescription)")
+        }
+    }.resume()
+}
