@@ -85,9 +85,10 @@ struct FaceUIView: UIViewRepresentable {
         }
 
         func renderer(_ renderer: SCNSceneRenderer, didUpdate node: SCNNode, for anchor: ARAnchor) {
-            guard let faceAnchor = anchor as? ARFaceAnchor,
-                  let faceMesh = node.geometry as? ARSCNFaceGeometry else { return }
+            guard let faceAnchor = anchor as? ARFaceAnchor else { return }
+            print("ARKIT FACE DETECTED")
 
+            guard let faceMesh = node.geometry as? ARSCNFaceGeometry else { return }
             faceMesh.update(from: faceAnchor.geometry)
             rightEyeNode.simdTransform = faceAnchor.rightEyeTransform
             leftEyeNode.simdTransform = faceAnchor.leftEyeTransform
