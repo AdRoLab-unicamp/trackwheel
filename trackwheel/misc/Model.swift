@@ -43,3 +43,7 @@ enum HttpMode: String, Identifiable, CaseIterable  {
     case test = "Test"
     case offline = "Off"
 }
+
+enum NavRoute: Hashable {
+    case face, motion, depth, vision
+}

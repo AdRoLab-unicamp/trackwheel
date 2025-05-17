@@ -23,6 +23,7 @@
 		881A97832DB9DB3700010D00 /* MotionParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 881A97712DB9DB3700010D00 /* MotionParser.swift */; };
 		881A97852DB9DB3700010D00 /* Models.scnassets in Resources */ = {isa = PBXBuildFile; fileRef = 881A97742DB9DB3700010D00 /* Models.scnassets */; };
 		881A97862DB9DB3700010D00 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 881A97752DB9DB3700010D00 /* Assets.xcassets */; };
+		88516D182DD92B1300E7799A /* VisionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88516D172DD92B1300E7799A /* VisionView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -59,6 +60,7 @@
 		881A97712DB9DB3700010D00 /* MotionParser.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MotionParser.swift; sourceTree = "<group>"; };
 		881A97742DB9DB3700010D00 /* Models.scnassets */ = {isa = PBXFileReference; lastKnownFileType = wrapper.scnassets; path = Models.scnassets; sourceTree = "<group>"; };
 		881A97752DB9DB3700010D00 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		88516D172DD92B1300E7799A /* VisionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisionView.swift; sourceTree = "<group>"; };
 		889CC4E12D0E97B2002BF495 /* trackwheel.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = trackwheel.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		889CC4F12D0E97B5002BF495 /* trackwheelTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = trackwheelTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		889CC4FB2D0E97B5002BF495 /* trackwheelUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = trackwheelUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -111,6 +113,7 @@
 		881A97652DB9DB3700010D00 /* ui */ = {
 			isa = PBXGroup;
 			children = (
+				88516D162DD92B0300E7799A /* vision */,
 				881657F22DCAB14F000F7852 /* depth */,
 				881A97672DB9DB3700010D00 /* test */,
 				881A976A2DB9DB3700010D00 /* face */,
@@ -145,6 +148,14 @@
 				881A97712DB9DB3700010D00 /* MotionParser.swift */,
 			);
 			path = motion;
+			sourceTree = "<group>";
+		};
+		88516D162DD92B0300E7799A /* vision */ = {
+			isa = PBXGroup;
+			children = (
+				88516D172DD92B1300E7799A /* VisionView.swift */,
+			);
+			path = vision;
 			sourceTree = "<group>";
 		};
 		889CC4D82D0E97B2002BF495 = {
@@ -312,6 +323,7 @@
 				881A977D2DB9DB3700010D00 /* MotionTestView.swift in Sources */,
 				881A97812DB9DB3700010D00 /* MenuView.swift in Sources */,
 				881A97762DB9DB3700010D00 /* Model.swift in Sources */,
+				88516D182DD92B1300E7799A /* VisionView.swift in Sources */,
 				881A97772DB9DB3700010D00 /* Utils.swift in Sources */,
 				881A97802DB9DB3700010D00 /* UnsupportedView.swift in Sources */,
 				881A97792DB9DB3700010D00 /* Prefs.swift in Sources */,

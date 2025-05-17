@@ -9,7 +9,10 @@ import SwiftUI
 import Combine
 
 struct MenuView: View {
-    @AppStorage(Prefs.keyControlMode) 
+    // Navigation
+    @State private var selectedNavRoute: NavRoute? = nil
+    
+    @AppStorage(Prefs.keyControlMode)
     private var controlMode: String = ControlMode.mouth.id
 
     @AppStorage(Prefs.keyMaxVelocity)
@@ -84,7 +87,7 @@ struct MenuView: View {
                 }
             }
             
-            Section("Max Velocity (mm/s)") {
+            Section("Max Velocity (millimeters per second)") {
                 HStack {
                     Slider(value: $maxVelocity, in: 1...150, step: 1)
                     Text(String(maxVelocity))
@@ -108,30 +111,33 @@ struct MenuView: View {
             }
 
             Section {
-                NavigationLink(destination: FaceView()) {
+                NavigationLink(value: NavRoute.face) {
                     Text("Start")
                         .frame(maxWidth: .infinity)
                 }
+                .frame(maxWidth: .infinity)
                 .cornerRadius(16)
             }
             
-            Section {
-                NavigationLink(destination: MotionTestView()) {
-                    Text("Test Wheelchair Motion")
-                        .frame(maxWidth: .infinity)
+            Section("Testing Utilities") {
+                NavigationLink(value: NavRoute.motion) {
+                    Label("Force Wheelchair Motion", systemImage: "figure.roll")
                 }
-                .buttonStyle(.automatic)
-            }
-            .listRowBackground(Color.clear)
-            
-            Section {
-                NavigationLink(destination: DepthMapView()) {
-                    Text("Test Raw Sensor")
-                        .frame(maxWidth: .infinity)
+                NavigationLink(value: NavRoute.depth) {
+                    Label("Visualize Depth Data", systemImage: "viewfinder")
                 }
-                .buttonStyle(.automatic)
+                NavigationLink(value: NavRoute.vision) {
+                    Label("Vision FW Facial Landmarks", systemImage: "face.dashed")
+                }
             }
-            .listRowBackground(Color.clear)
+        }
+        .navigationDestination(for: NavRoute.self) { route in
+            switch route {
+            case .face: FaceView()
+            case .motion: MotionTestView()
+            case .depth: DepthMapView()
+            case .vision: VisionView()
+            }
         }
     }
 }
