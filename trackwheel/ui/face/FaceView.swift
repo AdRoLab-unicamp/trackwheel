@@ -9,7 +9,7 @@ import ARKit
 import SwiftUI
 import SceneKit
 
-struct FaceView : View {
+struct FaceView: View {
     @StateObject private var viewModel = FaceViewModel()
 
     var body: some View {
@@ -86,7 +86,7 @@ struct FaceUIView: UIViewRepresentable {
 
         func renderer(_ renderer: SCNSceneRenderer, didUpdate node: SCNNode, for anchor: ARAnchor) {
             guard let faceAnchor = anchor as? ARFaceAnchor else { return }
-            print("ARKIT FACE DETECTED")
+            print("LAB: ARKIT FACE DETECTED - \(Int(Date().timeIntervalSince1970 * 1000))")
 
             guard let faceMesh = node.geometry as? ARSCNFaceGeometry else { return }
             faceMesh.update(from: faceAnchor.geometry)

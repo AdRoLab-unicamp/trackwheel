@@ -84,9 +84,9 @@ struct MenuView: View {
                 }
             }
             
-            Section("Max Velocity") {
+            Section("Max Velocity (mm/s)") {
                 HStack {
-                    Slider(value: $maxVelocity, in: 1...50, step: 1)
+                    Slider(value: $maxVelocity, in: 1...150, step: 1)
                     Text(String(maxVelocity))
                 }
             }
@@ -118,6 +118,15 @@ struct MenuView: View {
             Section {
                 NavigationLink(destination: MotionTestView()) {
                     Text("Test Wheelchair Motion")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.automatic)
+            }
+            .listRowBackground(Color.clear)
+            
+            Section {
+                NavigationLink(destination: DepthMapView()) {
+                    Text("Test Raw Sensor")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.automatic)

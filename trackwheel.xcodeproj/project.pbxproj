@@ -7,12 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		881657F42DCAB165000F7852 /* DepthMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 881657F32DCAB165000F7852 /* DepthMapView.swift */; };
 		881A97762DB9DB3700010D00 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = 881A97602DB9DB3700010D00 /* Model.swift */; };
 		881A97772DB9DB3700010D00 /* Utils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 881A97612DB9DB3700010D00 /* Utils.swift */; };
 		881A97782DB9DB3700010D00 /* Velocity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 881A97622DB9DB3700010D00 /* Velocity.swift */; };
 		881A97792DB9DB3700010D00 /* Prefs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 881A97632DB9DB3700010D00 /* Prefs.swift */; };
 		881A977A2DB9DB3700010D00 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 881A97642DB9DB3700010D00 /* AppDelegate.swift */; };
-		881A977B2DB9DB3700010D00 /* DisconnectedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 881A97662DB9DB3700010D00 /* DisconnectedView.swift */; };
 		881A977C2DB9DB3700010D00 /* TestViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 881A97682DB9DB3700010D00 /* TestViewModel.swift */; };
 		881A977D2DB9DB3700010D00 /* MotionTestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 881A97692DB9DB3700010D00 /* MotionTestView.swift */; };
 		881A977E2DB9DB3700010D00 /* FaceViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 881A976B2DB9DB3700010D00 /* FaceViewModel.swift */; };
@@ -43,12 +43,12 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		881657F32DCAB165000F7852 /* DepthMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepthMapView.swift; sourceTree = "<group>"; };
 		881A97602DB9DB3700010D00 /* Model.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Model.swift; sourceTree = "<group>"; };
 		881A97612DB9DB3700010D00 /* Utils.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Utils.swift; sourceTree = "<group>"; };
 		881A97622DB9DB3700010D00 /* Velocity.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Velocity.swift; sourceTree = "<group>"; };
 		881A97632DB9DB3700010D00 /* Prefs.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Prefs.swift; sourceTree = "<group>"; };
 		881A97642DB9DB3700010D00 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		881A97662DB9DB3700010D00 /* DisconnectedView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DisconnectedView.swift; sourceTree = "<group>"; };
 		881A97682DB9DB3700010D00 /* TestViewModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TestViewModel.swift; sourceTree = "<group>"; };
 		881A97692DB9DB3700010D00 /* MotionTestView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MotionTestView.swift; sourceTree = "<group>"; };
 		881A976B2DB9DB3700010D00 /* FaceViewModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FaceViewModel.swift; sourceTree = "<group>"; };
@@ -89,6 +89,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		881657F22DCAB14F000F7852 /* depth */ = {
+			isa = PBXGroup;
+			children = (
+				881657F32DCAB165000F7852 /* DepthMapView.swift */,
+			);
+			path = depth;
+			sourceTree = "<group>";
+		};
 		881A975F2DB9DB3700010D00 /* misc */ = {
 			isa = PBXGroup;
 			children = (
@@ -103,10 +111,10 @@
 		881A97652DB9DB3700010D00 /* ui */ = {
 			isa = PBXGroup;
 			children = (
+				881657F22DCAB14F000F7852 /* depth */,
 				881A97672DB9DB3700010D00 /* test */,
 				881A976A2DB9DB3700010D00 /* face */,
 				881A976D2DB9DB3700010D00 /* UnsupportedView.swift */,
-				881A97662DB9DB3700010D00 /* DisconnectedView.swift */,
 				881A976E2DB9DB3700010D00 /* MenuView.swift */,
 			);
 			path = ui;
@@ -310,9 +318,9 @@
 				881A977E2DB9DB3700010D00 /* FaceViewModel.swift in Sources */,
 				881A97822DB9DB3700010D00 /* MotionRequester.swift in Sources */,
 				881A97832DB9DB3700010D00 /* MotionParser.swift in Sources */,
-				881A977B2DB9DB3700010D00 /* DisconnectedView.swift in Sources */,
 				881A977A2DB9DB3700010D00 /* AppDelegate.swift in Sources */,
 				881A977C2DB9DB3700010D00 /* TestViewModel.swift in Sources */,
+				881657F42DCAB165000F7852 /* DepthMapView.swift in Sources */,
 				881A97782DB9DB3700010D00 /* Velocity.swift in Sources */,
 				881A977F2DB9DB3700010D00 /* FaceView.swift in Sources */,
 			);
@@ -473,6 +481,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"trackwheel/Preview Content\"";
@@ -493,6 +502,7 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = br.unicamp.lucasmonteiro.trackwheel;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -506,6 +516,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"trackwheel/Preview Content\"";
@@ -526,6 +537,7 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = br.unicamp.lucasmonteiro.trackwheel;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
