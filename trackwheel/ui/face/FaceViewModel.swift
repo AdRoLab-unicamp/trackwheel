@@ -49,7 +49,6 @@ class FaceViewModel: ObservableObject {
             let vel = motionParser.parseIntoMotion(faceAnchor: faceAnchor)
             lastWheelVelocity = vel
             if lastIssuedCommandTime.timeIntervalSinceNow <= requestTimeInterval {
-                print("request...")
                 lastIssuedCommandTime = Date()
                 motionRequester.sendWheelVelocity(vel: vel)
             }
