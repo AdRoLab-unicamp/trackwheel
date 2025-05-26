@@ -3,19 +3,57 @@ import AVFoundation
 import CoreImage
 import CoreImage.CIFilterBuiltins
 
-struct DepthMapView: UIViewControllerRepresentable {
+struct DepthMapView: View {
+    @State private var clippedMin: Float = 0.2
+    @State private var clippedMax: Float = 1.2
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            DepthMapController(clippedMin: clippedMin, clippedMax: clippedMax)
+                .edgesIgnoringSafeArea(.all)
+
+            VStack(spacing: 12) {
+                Text("Min. Clipping: \(String(format: "%.2f", clippedMin))")
+                Slider(value: $clippedMin, in: 0...clippedMax - 0.1)
+
+                Text("Max. Clipping: \(String(format: "%.2f", clippedMax))")
+                Slider(value: $clippedMax, in: clippedMin + 0.1...2.0)
+            }
+            .padding()
+            .background(Color.black.opacity(0.6))
+            .cornerRadius(10)
+            .padding()
+        }
+    }
+}
+
+struct DepthMapController: UIViewControllerRepresentable {
+    var clippedMin: Float
+    var clippedMax: Float
+
     func makeUIViewController(context: Context) -> CameraViewController {
-        return CameraViewController()
+        let controller = CameraViewController()
+        controller.clippedMin = clippedMin
+        controller.clippedMax = clippedMax
+        return controller
     }
 
-    func updateUIViewController(_ uiViewController: CameraViewController, context: Context) {}
+    func updateUIViewController(_ uiViewController: CameraViewController, context: Context) {
+        uiViewController.clippedMin = clippedMin
+        uiViewController.clippedMax = clippedMax
+    }
 }
+
 
 final class CameraViewController: UIViewController, AVCaptureDepthDataOutputDelegate {
     private let session = AVCaptureSession()
     private var previewLayer: CALayer!
     private let depthOutput = AVCaptureDepthDataOutput()
     private var imageView = UIImageView()
+    
+    var clippedMin: Float = 0.2
+    var clippedMax: Float = 1.2
+    var onUpdateDepthRange: ((Float, Float) -> Void)?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -71,8 +109,8 @@ final class CameraViewController: UIViewController, AVCaptureDepthDataOutputDele
         }
         var pixels = [UInt8](repeating: 0, count: width * height * 4)
         
-        let clippedMin: Float = 0.2
-        let clippedMax: Float = 1.2
+        let clippedMin = self.clippedMin
+        let clippedMax = self.clippedMax
 
         for i in 0..<depths.count {
             let depth = depths[i]

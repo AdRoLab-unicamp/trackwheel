@@ -58,6 +58,9 @@ struct FaceUIView: UIViewRepresentable {
     class Coordinator: NSObject, ARSCNViewDelegate, ARSessionDelegate {
         let viewModel: FaceViewModel
         let controlMode = Prefs.controlMode
+        var timestamp: Int {
+            Int(Date().timeIntervalSince1970 * 1000)
+        }
 
         lazy var rightEyeNode = SCNReferenceNode(named: "eyeGizmo")
         lazy var leftEyeNode = SCNReferenceNode(named: "eyeGizmo")
@@ -86,7 +89,7 @@ struct FaceUIView: UIViewRepresentable {
 
         func renderer(_ renderer: SCNSceneRenderer, didUpdate node: SCNNode, for anchor: ARAnchor) {
             guard let faceAnchor = anchor as? ARFaceAnchor else { return }
-            print("LAB: ARKIT FACE DETECTED - \(Int(Date().timeIntervalSince1970 * 1000))")
+            print("LAB: ARKIT FACE DETECTED - \(String(describing: timestamp))")
 
             guard let faceMesh = node.geometry as? ARSCNFaceGeometry else { return }
             faceMesh.update(from: faceAnchor.geometry)
@@ -101,6 +104,22 @@ struct FaceUIView: UIViewRepresentable {
         func session(_ session: ARSession, didUpdate frame: ARFrame) {
             DispatchQueue.main.async {
                 self.viewModel.isViewLoaded = true
+            }
+
+            guard let device = AVCaptureDevice.default(.builtInTrueDepthCamera, for: .video, position: .front) else {
+                return
+            }
+
+            do {
+                try device.lockForConfiguration()
+                let iso = device.iso
+                let aperture = device.lensAperture
+                let shutterSpeed = device.exposureDuration
+                device.unlockForConfiguration()
+
+                print("LAB: ISO: \(iso), Aperture: \(aperture), Shutter Speed: \(shutterSpeed.seconds) seconds - \(String(describing: timestamp))")
+            } catch {
+                print("Error accessing camera parameters: \(error)")
             }
         }
         
