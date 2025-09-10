@@ -19,7 +19,7 @@ struct MenuView: View {
     private var maxVelocity: Double = 30
 
     @AppStorage(Prefs.keyRequestInterval)
-    private var requestInterval: Double = 30
+    private var requestInterval: Double = 5
 
     @AppStorage(Prefs.keyHttpMode)
     private var httpMode: String = HttpMode.wheelchair.id
@@ -89,14 +89,14 @@ struct MenuView: View {
             
             Section("Max Velocity (millimeters per second)") {
                 HStack {
-                    Slider(value: $maxVelocity, in: 1...150, step: 1)
+                    Slider(value: $maxVelocity, in: 1...300, step: 1)
                     Text(String(maxVelocity))
                 }
             }
             
             Section("Request Interval (seconds)") {
                 HStack {
-                    Slider(value: $requestInterval, in: 0.1...5, step: 0.1)
+                    Slider(value: $requestInterval, in: 0.0...5, step: 0.1)
                     Text(String(format:"%.2f", requestInterval))
                 }
             }

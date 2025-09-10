@@ -35,6 +35,7 @@ struct FaceUIView: UIViewRepresentable {
         config.isLightEstimationEnabled = true
         config.maximumNumberOfTrackedFaces = 1
         config.isWorldTrackingEnabled = false
+        config.worldAlignment = .camera
 
         let view = ARSCNView(frame: .zero)
         view.scene = SCNScene()
@@ -89,7 +90,7 @@ struct FaceUIView: UIViewRepresentable {
 
         func renderer(_ renderer: SCNSceneRenderer, didUpdate node: SCNNode, for anchor: ARAnchor) {
             guard let faceAnchor = anchor as? ARFaceAnchor else { return }
-            print("LAB: ARKIT FACE DETECTED - \(String(describing: timestamp))")
+//            print("LAB: ARKIT FACE DETECTED - \(String(describing: timestamp))")
 
             guard let faceMesh = node.geometry as? ARSCNFaceGeometry else { return }
             faceMesh.update(from: faceAnchor.geometry)
@@ -110,17 +111,17 @@ struct FaceUIView: UIViewRepresentable {
                 return
             }
 
-            do {
-                try device.lockForConfiguration()
-                let iso = device.iso
-                let aperture = device.lensAperture
-                let shutterSpeed = device.exposureDuration
-                device.unlockForConfiguration()
-
-                print("LAB: ISO: \(iso), Aperture: \(aperture), Shutter Speed: \(shutterSpeed.seconds) seconds - \(String(describing: timestamp))")
-            } catch {
-                print("Error accessing camera parameters: \(error)")
-            }
+//            do {
+//                try device.lockForConfiguration()
+//                let iso = device.iso
+//                let aperture = device.lensAperture
+//                let shutterSpeed = device.exposureDuration
+//                device.unlockForConfiguration()
+//
+//                print("LAB: ISO: \(iso), Aperture: \(aperture), Shutter Speed: \(shutterSpeed.seconds) seconds - \(String(describing: timestamp))")
+//            } catch {
+//                print("Error accessing camera parameters: \(error)")
+//            }
         }
         
         private func addHeadAxis(node: SCNNode) {

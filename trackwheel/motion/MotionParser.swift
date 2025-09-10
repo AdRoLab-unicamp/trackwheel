@@ -145,8 +145,8 @@ class MotionParser {
 
         let diffMat = faceAnchor.currentHeadTransform * simd_inverse(pivotTransform!)
 
-        let pitch = atan2(diffMat[2][1], diffMat[2][2]) * 2
-        let yaw = atan2(-diffMat[2][0], sqrt(diffMat[2][1] * diffMat[2][1] + diffMat[2][2] * diffMat[2][2])) * 2
+        let pitch = atan2(-diffMat[2][0], sqrt(diffMat[2][1] * diffMat[2][1] + diffMat[2][2] * diffMat[2][2])) * 2
+        let yaw = -atan2(diffMat[2][1], diffMat[2][2]) * 2
         let roll = atan2(diffMat[1][0], diffMat[0][0])
         
         let moreYawThanRoll = abs(yaw) > abs(roll)
