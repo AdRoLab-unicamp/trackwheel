@@ -87,8 +87,8 @@ class MotionParser {
         case .smile: (shapes[.mouthSmileLeft].floatOrZero + shapes[.mouthSmileRight].floatOrZero) / 2
         case .eyeLookUp: shapes[.eyeLookUpLeft].floatOrZero
         case .eyeLookDown: shapes[.eyeLookDownLeft].floatOrZero
-        case .eyeLookLeft: shapes[.eyeLookOutLeft].floatOrZero
-        case .eyeLookRight: shapes[.eyeLookOutRight].floatOrZero
+        case .eyeLookLeft: shapes[.eyeLookOutRight].floatOrZero
+        case .eyeLookRight: shapes[.eyeLookOutLeft].floatOrZero
         case .eyeBlinkLeft: shapes[.eyeBlinkRight].floatOrZero
         case .eyeBlinkRight: shapes[.eyeBlinkLeft].floatOrZero
         case .browsRaise: (shapes[.browInnerUp].floatOrZero + shapes[.browOuterUpLeft].floatOrZero + shapes[.browOuterUpRight].floatOrZero) / 3
